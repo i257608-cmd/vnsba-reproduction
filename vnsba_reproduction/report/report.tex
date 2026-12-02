@@ -1,6 +1,7 @@
 \documentclass[conference]{IEEEtran}
-\usepackage{graphicx,amsmath,booktabs,tabularx,textcomp,dblfloatfix}
-\hyphenation{op-tical net-works semi-conduc-tor}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{graphicx,amsmath,booktabs,tabularx,dblfloatfix}
 \begin{document}
 
 \title{Independent Re-Implementation and Reproduction Study of VNS-BA$^*$: An Improved Bidirectional A$^*$ Path Planning Algorithm Based on Variable Neighborhood Search}
@@ -128,7 +129,7 @@ Bidirectional rule & Target = opposite current node; meeting ``in the middle'' &
 Heuristic & Eqs. (5)--(7), $\omega$ = $\eta$ = 0.5 & Same equations; keys fixed when a node is pushed to the heap (A5) \\
 Pruning & Greedy line-of-sight (Sec. 3.3) & Same; Bresenham line of sight [9] \\
 Smoothing & Cubic spline at turns, P1..P4 & scipy CubicSpline through P1..P4, spacing d = min(1.5, $\frac{1}{4}$$\cdot$shorter leg); rejected if it touches an obstacle \\
-Baselines [3], [4] & Re-implemented by the authors, not specified & Stand-ins: weighted A$^*$ (w = 1.5) and alternating BA$^*$ with e\^{}$\rho$-weighted heuristic (A3, A4) \\
+Baselines [3], [4] & Re-implemented by the authors, not specified & Stand-ins: weighted A$^*$ (w = 1.5) and alternating BA$^*$ with $e^{\rho}$-weighted heuristic (A3, A4) \\
 Maps & Figures only & Digitised from the PDF (A1) \\
 Language / timing & MATLAB 2018b, seconds & Python, milliseconds, median of 10 runs (A8) \\
 \bottomrule
@@ -212,7 +213,7 @@ Metrics. Expanded nodes = nodes moved to a closed list (both fronts); generated 
 A1 & Maps digitised from figures & No map files published \\
 A2 & 13-neighbourhood = 5 outer-ring cells facing the target quadrant & Cells not specified \\
 A3 & Improved A$^*$ [3] $\approx$ weighted A$^*$, w = 1.5 & Paper [3] not provided; behaviour in [1] (longer detours) is consistent \\
-A4 & Improved BA$^*$ [4] = alternating BA$^*$, 8-neighbourhood, h = e\^{}$\rho$$\cdot$d(n, opp\_cur) & Description in [1] only \\
+A4 & Improved BA$^*$ [4] = alternating BA$^*$, 8-neighbourhood, h = $e^{\rho}$$\cdot$d(n, opp\_cur) & Description in [1] only \\
 A5 & Heuristic keys fixed at insertion (re-keying studied as ablation) & Standard heap A$^*$; paper silent \\
 A6 & Meeting rule: node known to the other front & Paper: ``meet in the middle'' \\
 A7 & Metric definitions as in Section V & Paper does not define them \\
@@ -229,7 +230,7 @@ A9 & Spline spacing d = min(1.5, $\frac{1}{4}$$\cdot$shorter leg), 15 samples & 
 \item Experiment 1 -- reproduction of Tables 2--6: five planners on the four digitised maps A--D; $\omega$ = $\eta$ = 0.5; Improved A$^*$ weight 1.5.
 \item Experiment 2 -- reproduction of Table 1: $\omega$ from 0 to 1 in steps of 0.1 ($\eta$ = 1 $-$ $\omega$), average over the four digitised tuning maps.
 \item Experiment 3 -- multiple runs: 240 random maps (4 sizes $\times$ 3 densities $\times$ 20 seeds); paired two-sided Wilcoxon signed-rank test [13] of VNS-BA$^*$ against each baseline.
-\item Experiment 4 -- ablation: remove one VNS-BA$^*$ component at a time (8-neighbourhood only, no pruning, no spline, no e\^{}$\rho$, $\omega$/$\eta$ extremes, re-keyed open list).
+\item Experiment 4 -- ablation: remove one VNS-BA$^*$ component at a time (8-neighbourhood only, no pruning, no spline, no $e^{\rho}$, $\omega$/$\eta$ extremes, re-keyed open list).
 \item Randomness: all planners are deterministic, so repetitions only average timing noise (10 runs, median; 3 runs on random maps). The only seeded component is random-map generation (seeds 0--19).
 \end{itemize}
 
@@ -488,9 +489,9 @@ full VNS-BA$^*$ & 42.8 & 6.0 & 60.8 & 64.6 & 14.8 & 86.4 \\
 8-neighbourhood only & 60.0 & 5.2 & 61.9 & 72.0 & 15.2 & 86.5 \\
 no pruning & 42.8 & 17.0 & 65.5 & 64.6 & 26.2 & 89.2 \\
 no spline smoothing & 42.8 & 6.0 & 61.1 & 64.6 & 14.8 & 86.7 \\
-no obstacle factor e\^{}rho & 44.0 & 6.0 & 60.8 & 65.4 & 13.7 & 88.1 \\
-omega=1, eta=0 & 38.8 & 6.2 & 60.8 & 62.0 & 14.5 & 85.8 \\
-omega=0, eta=1 & 85.8 & 4.5 & 63.6 & 74.3 & 14.6 & 86.9 \\
+no obstacle factor $e^{\rho}$ & 44.0 & 6.0 & 60.8 & 65.4 & 13.7 & 88.1 \\
+$\omega$ = 1, $\eta$ = 0 & 38.8 & 6.2 & 60.8 & 62.0 & 14.5 & 85.8 \\
+$\omega$ = 0, $\eta$ = 1 & 85.8 & 4.5 & 63.6 & 74.3 & 14.6 & 86.9 \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -538,7 +539,7 @@ The extra work per expansion in VNS-BA$^*$ is real: up to 13 neighbours, and eve
 
 \subsection{Where the gains come from}
 
-The ablation attributes the turn reduction mainly to pruning (turns 3$\rightarrow$11, 5$\rightarrow$18, 4$\rightarrow$13, 12$\rightarrow$26 on A--D without it; 14.9$\rightarrow$26.3 on random maps) and the node reduction to the 8-11-13 neighbourhood (expanded nodes +12 \% to +55 \% without it). The e\^{}$\rho$ factor has a small effect ($\approx$ +1--2 \% nodes, +2 \% length on random maps), and $\omega$/$\eta$ matter moderately ($\eta$-only, $\omega$ = 0, costs +15 \% nodes on random maps; $\omega$-only is 4 \% better), consistent with the shallow curve of the paper's Table 1.
+The ablation attributes the turn reduction mainly to pruning (turns 3$\rightarrow$11, 5$\rightarrow$18, 4$\rightarrow$13, 12$\rightarrow$26 on A--D without it; 14.9$\rightarrow$26.3 on random maps) and the node reduction to the 8-11-13 neighbourhood (expanded nodes +12 \% to +55 \% without it). The $e^{\rho}$ factor has a small effect ($\approx$ +1--2 \% nodes, +2 \% length on random maps), and $\omega$/$\eta$ matter moderately ($\eta$-only, $\omega$ = 0, costs +15 \% nodes on random maps; $\omega$-only is 4 \% better), consistent with the shallow curve of the paper's Table 1.
 
 
 \subsection{Internal consistency of the article}

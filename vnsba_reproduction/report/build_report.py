@@ -62,6 +62,7 @@ UNI = {"ω": "$\\omega$", "η": "$\\eta$", "ρ": "$\\rho$", "×": "$\\times$", "
 
 def tex(t, refs=True):
     t = fill_refs(t) if refs else t
+    t = t.replace("e^ρ", "\ue000").replace("e^rho", "\ue000").replace("omega=", "ω = ").replace("eta=", "η = ")
     out = []
     for ch in t:
         if ch in "&%#_":
@@ -82,6 +83,8 @@ def tex(t, refs=True):
             out.append(f"${ch}$")
         elif ch == "\n":
             out.append(" \\\\ ")
+        elif ch == "\ue000":
+            out.append("$e^{\\rho}$")
         elif ord(ch) > 127:
             if ch not in UNI:
                 raise ValueError(f"unmapped unicode {ch!r} in: {t[:60]}")
@@ -112,8 +115,8 @@ def tex_table(b):
 
 def build_tex():
     o = []
-    o.append("\\documentclass[conference]{IEEEtran}\n\\usepackage{graphicx,amsmath,booktabs,tabularx,textcomp,dblfloatfix}\n"
-             "\\hyphenation{op-tical net-works semi-conduc-tor}\n\\begin{document}")
+    o.append("\\documentclass[conference]{IEEEtran}\n\\usepackage[T1]{fontenc}\n\\usepackage{newtxtext,newtxmath}\n"
+             "\\usepackage{graphicx,amsmath,booktabs,tabularx,dblfloatfix}\n\\begin{document}")
     o.append("\\title{" + tex(C.TITLE) + "}")
     a = C.AUTHOR.split("\n")
     o.append("\\author{\\IEEEauthorblockN{" + tex(a[0]) + "}\n\\IEEEauthorblockA{" + " \\\\ ".join(tex(x) for x in a[1:]) + "}}")
