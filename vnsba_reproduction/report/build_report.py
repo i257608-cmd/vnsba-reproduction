@@ -116,13 +116,15 @@ def tex_table(b):
 def build_tex():
     o = []
     o.append("\\documentclass[conference]{IEEEtran}\n\\usepackage[T1]{fontenc}\n\\usepackage{newtxtext,newtxmath}\n"
-             "\\usepackage{graphicx,amsmath,booktabs,tabularx,dblfloatfix}\n\\begin{document}")
+             "\\usepackage{graphicx,amsmath,booktabs,tabularx,dblfloatfix}\n"
+             "\\makeatletter\n\\def\\section{\\@startsection{section}{1}{\\z@}{1.5ex plus 1.5ex minus 0.5ex}"
+             "{0.7ex plus 1ex minus 0ex}{\\normalfont\\normalsize\\raggedright\\scshape}}\n\\makeatother\n\\begin{document}")
     o.append("\\title{" + tex(C.TITLE) + "}")
     a = C.AUTHOR.split("\n")
     o.append("\\author{\\IEEEauthorblockN{" + tex(a[0]) + "}\n\\IEEEauthorblockA{" + " \\\\ ".join(tex(x) for x in a[1:]) + "}}")
     o.append("\\maketitle")
-    o.append("\\begin{abstract}\n" + tex(C.ABSTRACT) + "\n\\end{abstract}")
-    o.append("\\begin{IEEEkeywords}\npath planning, A* algorithm, bidirectional search, variable neighborhood search, reproducibility\n\\end{IEEEkeywords}")
+    o.append("\\begin{abstract}\n\\mdseries " + tex(C.ABSTRACT) + "\n\\end{abstract}")
+    o.append("\\begin{IEEEkeywords}\n\\mdseries path planning, A* algorithm, bidirectional search, variable neighborhood search, reproducibility\n\\end{IEEEkeywords}")
     nfig, neq = 0, 0
     for b in C.BODY:
         k = b[0]

@@ -2,6 +2,9 @@
 \usepackage[T1]{fontenc}
 \usepackage{newtxtext,newtxmath}
 \usepackage{graphicx,amsmath,booktabs,tabularx,dblfloatfix}
+\makeatletter
+\def\section{\@startsection{section}{1}{\z@}{1.5ex plus 1.5ex minus 0.5ex}{0.7ex plus 1ex minus 0ex}{\normalfont\normalsize\raggedright\scshape}}
+\makeatother
 \begin{document}
 
 \title{Independent Re-Implementation and Reproduction Study of VNS-BA$^*$: An Improved Bidirectional A$^*$ Path Planning Algorithm Based on Variable Neighborhood Search}
@@ -12,11 +15,11 @@
 \maketitle
 
 \begin{abstract}
-This report presents an independent re-implementation and reproduction study of VNS-BA$^*$, a global grid path-planning algorithm by Li, Li and Dai (Sensors, 2024) that combines an adaptive 8-11-13 variable neighbourhood, a bidirectional search whose two fronts attract each other through an obstacle-density-weighted heuristic, turn pruning, and local cubic-spline smoothing. No source code is published for the article, so the method was implemented from its text and equations in Python, together with the four comparison planners. Because the paper provides its test maps only as figures, the four benchmark maps and the four parameter-tuning maps were digitised from the PDF; our plain A$^*$ then reproduces the published A$^*$ path length exactly on three of four maps (28.627, 61.598, 59.385). On these maps VNS-BA$^*$ needs 3, 5, 4 and 12 turns (published: 4, 4, 4, 14), produces the shortest path on all four, and expands 6--18 times fewer nodes than A$^*$ (2--4 times fewer generated nodes). A paired Wilcoxon study on 240 additional random maps confirms significantly fewer turns and nodes (p $<$ 0.001) at path lengths statistically equal to A$^*$. Two published claims are not reproduced: the wall-clock speed-up (our VNS-BA$^*$ is slower in total time on small maps, largely because of spline fitting) and the strict superiority of $\omega$ = $\eta$ = 0.5 beyond the paper's tuning maps. We also found that 6 of 80 entries in the paper's Table 6 do not follow from its own Tables 2--5. The overall verdict is (A) comparable for path-quality metrics and (C) lower for planning time.
+\mdseries This report presents an independent re-implementation and reproduction study of VNS-BA$^*$, a global grid path-planning algorithm by Li, Li and Dai (Sensors, 2024) that combines an adaptive 8-11-13 variable neighbourhood, a bidirectional search whose two fronts attract each other through an obstacle-density-weighted heuristic, turn pruning, and local cubic-spline smoothing. No source code is published for the article, so the method was implemented from its text and equations in Python, together with the four comparison planners. Because the paper provides its test maps only as figures, the four benchmark maps and the four parameter-tuning maps were digitised from the PDF; our plain A$^*$ then reproduces the published A$^*$ path length exactly on three of four maps (28.627, 61.598, 59.385). On these maps VNS-BA$^*$ needs 3, 5, 4 and 12 turns (published: 4, 4, 4, 14), produces the shortest path on all four, and expands 6--18 times fewer nodes than A$^*$ (2--4 times fewer generated nodes). A paired Wilcoxon study on 240 additional random maps confirms significantly fewer turns and nodes (p $<$ 0.001) at path lengths statistically equal to A$^*$. Two published claims are not reproduced: the wall-clock speed-up (our VNS-BA$^*$ is slower in total time on small maps, largely because of spline fitting) and the strict superiority of $\omega$ = $\eta$ = 0.5 beyond the paper's tuning maps. We also found that 6 of 80 entries in the paper's Table 6 do not follow from its own Tables 2--5. The overall verdict is (A) comparable for path-quality metrics and (C) lower for planning time.
 \end{abstract}
 
 \begin{IEEEkeywords}
-path planning, A* algorithm, bidirectional search, variable neighborhood search, reproducibility
+\mdseries path planning, A* algorithm, bidirectional search, variable neighborhood search, reproducibility
 \end{IEEEkeywords}
 
 \section{Introduction}
