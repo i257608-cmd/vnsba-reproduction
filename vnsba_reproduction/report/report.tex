@@ -1,0 +1,594 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{graphicx,amsmath,booktabs,tabularx,textcomp,dblfloatfix}
+\hyphenation{op-tical net-works semi-conduc-tor}
+\begin{document}
+
+\title{Independent Re-Implementation and Reproduction Study of VNS-BA$^*$: An Improved Bidirectional A$^*$ Path Planning Algorithm Based on Variable Neighborhood Search}
+
+\author{\IEEEauthorblockN{Muhammad Haseeb --- 25I-7608}
+\IEEEauthorblockA{MS Artificial Intelligence, Advanced AI (Assignment) \\ FAST National University of Computer and Emerging Sciences, Islamabad}}
+
+\maketitle
+
+\begin{abstract}
+This report presents an independent re-implementation and reproduction study of VNS-BA$^*$, a global grid path-planning algorithm by Li, Li and Dai (Sensors, 2024) that combines an adaptive 8-11-13 variable neighbourhood, a bidirectional search whose two fronts attract each other through an obstacle-density-weighted heuristic, turn pruning, and local cubic-spline smoothing. No source code is published for the article, so the method was implemented from its text and equations in Python, together with the four comparison planners. Because the paper provides its test maps only as figures, the four benchmark maps and the four parameter-tuning maps were digitised from the PDF; our plain A$^*$ then reproduces the published A$^*$ path length exactly on three of four maps (28.627, 61.598, 59.385). On these maps VNS-BA$^*$ needs 3, 5, 4 and 12 turns (published: 4, 4, 4, 14), produces the shortest path on all four, and expands 6--18 times fewer nodes than A$^*$ (2--4 times fewer generated nodes). A paired Wilcoxon study on 240 additional random maps confirms significantly fewer turns and nodes (p $<$ 0.001) at path lengths statistically equal to A$^*$. Two published claims are not reproduced: the wall-clock speed-up (our VNS-BA$^*$ is slower in total time on small maps, largely because of spline fitting) and the strict superiority of $\omega$ = $\eta$ = 0.5 beyond the paper's tuning maps. We also found that 6 of 80 entries in the paper's Table 6 do not follow from its own Tables 2--5. The overall verdict is (A) comparable for path-quality metrics and (C) lower for planning time.
+\end{abstract}
+
+\begin{IEEEkeywords}
+path planning, A* algorithm, bidirectional search, variable neighborhood search, reproducibility
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Global path planning [1] computes a collision-free route for a mobile robot from a start to a goal on a known map. On grid maps, A$^*$ [2] remains the workhorse because it is simple, complete and uses little memory, but it has well-known weaknesses: it expands many nodes in directions that do not lead to the goal, it produces paths with many small turns, and the resulting polyline is unsuitable for a robot with kinematic limits. Many variants address one weakness at a time. VNS-BA$^*$ [1] stacks five improvements in a single pipeline.
+
+
+Reproducing published algorithms is the only way to know which claims survive an independent reading of the text. This report documents such an attempt: we select one article without public source code, re-implement it, rebuild its experiments, compare our numbers with the published ones, and analyse every difference. The contributions of this report are:
+
+
+\begin{itemize}
+\item a complete, independently written Python implementation of VNS-BA$^*$ and the four planners it is compared with;
+\item digitised versions of the paper's four benchmark maps and four tuning maps, validated against the published A$^*$ path lengths;
+\item a metric-by-metric comparison with the published tables, including the paper's Table 1 ($\omega$/$\eta$ sweep) and Table 6 (improvement ratios);
+\item extra evidence the paper does not give: 240 random maps with paired statistical tests, a component ablation, and a search-time versus post-processing-time breakdown;
+\item a list of the information missing from the article and an internal-consistency check of its tables.
+\end{itemize}
+
+\section{Research Problem and Selected Article}
+
+\subsection{Selected article and eligibility}
+
+The selected article is P. Li, Y. Li and X. Dai, ``VNS-BA$^*$: An improved bidirectional A$^*$ path planning algorithm based on variable neighborhood search,'' Sensors, vol. 24, no. 21, Art. 6929, 2024 [1]. Eligibility was checked as required: the article's Data Availability Statement reads ``No new data were created or analyzed in this study'', no repository is cited, and a web search for the title and algorithm name returned only the journal pages. Two other candidate articles in the provided folder were rejected because their code is public (a Zenodo archive for the timetabling GA and a GitHub link for the lung-histopathology GA).
+
+
+\subsection{Problem, objectives and contributions}
+
+Problem: traditional A$^*$ on grid maps traverses too many nodes, yields paths with many turns and large turning angles, and is slow on large, obstacle-rich maps. Objective: reduce redundant search, number of turns and total turning angle while keeping the path short. The article claims five contributions:
+
+
+\begin{enumerate}
+\item an adaptive 8-11-13 neighbourhood that expands extra nodes toward the target when the surroundings are free;
+\item a bidirectional search in which each front aims at the current node of the opposite front;
+\item a new heuristic combining the distance to the opposite current node and to the opposite start with an obstacle-density factor;
+\item removal of redundant path turns by line-of-sight pruning;
+\item cubic-spline smoothing applied only at the remaining turns.
+\end{enumerate}
+
+\subsection{Feasibility and reproducibility assessment}
+
+The seven questions of the assignment are answered below.
+
+
+\begin{enumerate}
+\item Problem and contributions: see Section II-B.
+\item Methodology: grid-map bidirectional A$^*$ with the five components above (Section III).
+\item Dataset: none in the usual sense. Experiments use four hand-designed grid maps (20$\times$20 to 80$\times$80) and four 20$\times$20 tuning maps, shown only as figures. They are not publicly released as files; we recovered them by digitising the figures (Section IV).
+\item Tools and resources: the paper used MATLAB 2018b. Our implementation needs only Python 3 with NumPy, SciPy and Matplotlib on a CPU; the paper-map experiments take about 10 seconds and the 240-map study about 25 seconds on a laptop CPU.
+\item Practical feasibility: high. The algorithm is a small extension of A$^*$, the maps are small, and no training or GPU is involved.
+\item Sufficiency of details: partial. Equations (1)--(11) and the pruning and smoothing procedures are specified well enough to implement; the exact weights and coordinates of the benchmark are not.
+\item Missing or unclear: (i) the five extra cells of the 13-neighbourhood; (ii) start/goal coordinates (recoverable from the figures); (iii) the definitions of ``number of nodes'' and ``turns'' (counted before or after smoothing); (iv) whether heuristic keys are re-evaluated when the opposite front moves; (v) the termination/meeting rule; (vi) the implementation of baselines [3] and [4]; (vii) the hardware and the exact timing protocol (times of 4--300 s on tiny grids suggest an unoptimised implementation); (viii) the control-point spacing of the spline.
+\end{enumerate}
+
+\section{Methodology}
+
+\subsection{Original methodology (as published)}
+
+A grid cell is free (0) or an obstacle (1). A$^*$ expands the open node with the smallest f(n) = g(n) + h(n), where g is the travelled cost and h a heuristic. The paper switches h between Euclidean and Manhattan distance according to whether the straight line to the target is obstacle-free (Section 2 of [1]).
+
+
+\begin{equation}
+f(n) = g(n) + h(n)
+\end{equation}
+
+Adaptive 8-11-13 neighbourhood (a variable-neighbourhood idea in the sense of [5]). Node n first looks at its eight neighbours. If any of them is an obstacle, only the 8-neighbourhood is used. Otherwise, with v the vector from n to the target: if v is parallel to an axis, three extra nodes in that direction are added (11 neighbours); if v lies in a quadrant, five extra nodes toward that quadrant are added (13 neighbours) (Fig. 1).
+
+
+\begin{figure}[!tb]
+\centering
+\includegraphics[width=\columnwidth]{../results/figures/neighbourhoods.png}
+\caption{Adaptive neighbourhoods: (a) 8, (b) 13 with our choice of the five extra cells (assumption A2), (c) 11.}
+\end{figure}
+
+Bidirectional search [6]. A forward search from the start S and a backward search from the goal G are expanded alternately. Each front uses the current node of the other front as its target, a scheme introduced in [7] and refined in [1]. For a node n of one front, with ``opp'' the other front, the heuristic is
+
+
+\begin{equation}
+p(n) = \omega\, d(n,\mathrm{opp\_cur}) + \eta\, d(n,\mathrm{opp\_start})
+\end{equation}
+
+\begin{equation}
+h(n) = e^{\rho}\, p(n)
+\end{equation}
+
+\begin{equation}
+g(n) = \sum_{i=1}^{n}\sqrt{(x_i-x_{i-1})^2+(y_i-y_{i-1})^2}
+\end{equation}
+
+where $\rho$ is the obstacle density inside the rectangle spanned by n and the opposite current node, d is the Euclidean/Manhattan switch, and $\omega$ = $\eta$ = 0.5 were chosen by a sweep (Table 1 of [1]). Pruning keeps an anchor and walks along the path while the straight segment anchor$\rightarrow$node is obstacle-free; the last reachable node becomes the next anchor. Smoothing selects four control points P1..P4 on the two legs around each remaining turn (not the turn vertex itself), fits a cubic spline [8] through them with continuous first and second derivatives (Eqs. (8)--(11) of [1]), and keeps straight sections untouched.
+
+
+\begin{figure}[!tb]
+\centering
+\includegraphics[width=\columnwidth]{../results/figures/pipeline.png}
+\caption{VNS-BA$^*$ pipeline implemented in this work; d$_1$ and d$_2$ are the distances to the opposite front's current node and start node (draw.io source: results/figures/pipeline.drawio).}
+\end{figure}
+
+\subsection{Independent implementation versus original}
+
+\begin{table*}[!tb]
+\caption{Original methodology, our implementation, and modifications}\label{tab:orig}
+\centering
+\scriptsize
+\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Component} & \textbf{Original paper} & \textbf{Our implementation / modification} \\
+\midrule
+8-11-13 neighbourhood & Extra 3 (axis) or 5 (quadrant) nodes; cells not listed & Axis: cells 2, 3, 4 steps along the axis; quadrant: 5 outer-ring cells of the 5$\times$5 block facing the target (A2) \\
+Bidirectional rule & Target = opposite current node; meeting ``in the middle'' & Alternating expansion; stop when a node is already known to the other front (A6) \\
+Heuristic & Eqs. (5)--(7), $\omega$ = $\eta$ = 0.5 & Same equations; keys fixed when a node is pushed to the heap (A5) \\
+Pruning & Greedy line-of-sight (Sec. 3.3) & Same; Bresenham line of sight [9] \\
+Smoothing & Cubic spline at turns, P1..P4 & scipy CubicSpline through P1..P4, spacing d = min(1.5, $\frac{1}{4}$$\cdot$shorter leg); rejected if it touches an obstacle \\
+Baselines [3], [4] & Re-implemented by the authors, not specified & Stand-ins: weighted A$^*$ (w = 1.5) and alternating BA$^*$ with e\^{}$\rho$-weighted heuristic (A3, A4) \\
+Maps & Figures only & Digitised from the PDF (A1) \\
+Language / timing & MATLAB 2018b, seconds & Python, milliseconds, median of 10 runs (A8) \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Dataset and Preprocessing}
+
+The article uses no external dataset; its data are the grid maps drawn in Figs. 3 and 8--11. They are not distributed as files. We therefore digitised them from the PDF with a script (tools/digitize\_maps.py): each figure panel is rendered at 500 dpi, the axes frame is located, the frame is divided into N$\times$N cells, a cell is marked as an obstacle when more than half of its inner area has the obstacle grey level, and the start (red) and goal (green) markers are read from their centroids. The paper's plots run from 1 to N+1, i.e. N cells per side.
+
+
+\begin{figure*}[!tb]
+\centering
+\includegraphics[width=0.95\textwidth]{../results/figures/digitisation_check.png}
+\caption{Digitisation check: paper figure panels (top) versus digitised maps used here (bottom). Paper figures reproduced under CC BY 4.0 from [1].}
+\end{figure*}
+
+Validation: running plain A$^*$ on the digitised maps gives path lengths 28.627, 61.598, 59.385 and 102.125, versus published 28.627, 61.598, 59.385 and 103.297. Exact agreement on three maps is strong evidence that the maps and the 8-connected, corner-touching-allowed grid model are the same as the paper's. Residual risk: isolated cells under the path overlay or small markers may be misread; this affects at most a few cells per map.
+
+
+\begin{table}[!tb]
+\caption{Maps used}\label{tab:maps}
+\centering
+\scriptsize
+\begin{tabular}{lccc}
+\toprule
+\textbf{Map (source)} & \textbf{Size} & \textbf{Obstacle \%} & \textbf{Start $\rightarrow$ goal} \\
+\midrule
+A (Fig. 8) & 20$\times$20 & 19.5 & (19,0) $\rightarrow$ (0,19) \\
+B (Fig. 9) & 40$\times$40 & 26.3 & (39,39) $\rightarrow$ (0,0) \\
+C (Fig. 10) & 60$\times$60 & 24.9 & (3,17) $\rightarrow$ (55,32) \\
+D (Fig. 11) & 80$\times$80 & 34.3 & (9,75) $\rightarrow$ (75,9) \\
+T1--T4 (Fig. 3) & 20$\times$20 & 17.2/16.0/19.5/20.0 & as in paper \\
+Random (ours) & 20--80 & 10/20/30 & opposite corners \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Data split: there is no train/validation/test split because the method has no learned parameters. The only tuned parameters, $\omega$ and $\eta$, are chosen on the four tuning maps T1--T4, which are disjoint from the evaluation maps A--D, as in the paper. Preprocessing: the binary occupancy grid is stored as a list of lists for fast access, and an integral image (summed-area table) is built so that the obstacle density $\rho$ of any rectangle costs four look-ups. Start and goal cells are forced free. As in the paper, diagonal moves that touch an obstacle corner are allowed because the cell size already contains the safety margin. For the multi-seed study we added random maps (sizes 20, 40, 60, 80; densities 10, 20, 30 \%; seeds 0--19), re-drawn deterministically until start and goal are connected.
+
+
+\section{Implementation}
+
+The code is written from the paper's text; no third-party planning code was consulted. Python 3.14.7, NumPy 2.5.4, SciPy 1.18.1 (CubicSpline only) [10] and Matplotlib 3.11.2 [11] are the only dependencies (NumPy [12]). The project layout is: vnsba/env.py (grid, Bresenham line of sight, density, distance switch), vnsba/planners.py (all five planners), vnsba/postprocess.py (pruning, smoothing, metrics), vnsba/maps.py, run\_experiments.py, run\_random\_maps.py, config.json (all parameters), tests/ and the README with run instructions.
+
+
+All planners share one engine so that timing differences stem from the algorithms: a binary heap whose f-values are fixed when a node is pushed, with lazy deletion. The bidirectional engine is summarised below.
+
+
+{\scriptsize
+\begin{verbatim}
+BIDIRECTIONAL(S, G, neighbours, h):
+  F <- Side(S); B <- Side(G); turn <- F
+  while some open list is non-empty:
+    side, other <- turn, opposite(turn)
+    flip turn
+    n <- pop min-f node of side.open
+    side.closed += n; side.cur <- n
+    if n known to other: meet <- n; stop
+    for (m, cost) in neighbours(n, other.cur):
+      if g(n)+cost < g(m):
+        g(m) <- g(n)+cost; parent(m) <- n
+        push m, f = g(m)+h(m, other.cur,
+                           other.start)
+      if m known to other: meet <- m; stop
+  return chain(F, meet) +
+         reverse(chain(B, meet))
+\end{verbatim}}
+
+Metrics. Expanded nodes = nodes moved to a closed list (both fronts); generated nodes = distinct nodes ever placed in an open list. Because the paper does not define ``number of nodes'', both are reported. Turns and turn angles are counted on the final polyline after dropping collinear points: a turn is any heading change, and the angle metric is the sum of absolute heading changes in degrees (for the baselines this reproduces the paper's pattern, e.g. 7 turns of 45$^\circ$ = 315$^\circ$). For VNS-BA$^*$ they are measured on the pruned polyline before spline fitting (the paper's 208.967$^\circ$ for 4 turns is not a multiple of 45$^\circ$, which implies this). Path length is measured on the smoothed curve. Time is the median of 10 runs and is reported both as search-only and as total (search + pruning + smoothing).
+
+
+\begin{table}[!tb]
+\caption{Assumptions and deviations (all documented in README)}\label{tab:assump}
+\centering
+\scriptsize
+\begin{tabularx}{\columnwidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{ID} & \textbf{Assumption / deviation} & \textbf{Reason} \\
+\midrule
+A1 & Maps digitised from figures & No map files published \\
+A2 & 13-neighbourhood = 5 outer-ring cells facing the target quadrant & Cells not specified \\
+A3 & Improved A$^*$ [3] $\approx$ weighted A$^*$, w = 1.5 & Paper [3] not provided; behaviour in [1] (longer detours) is consistent \\
+A4 & Improved BA$^*$ [4] = alternating BA$^*$, 8-neighbourhood, h = e\^{}$\rho$$\cdot$d(n, opp\_cur) & Description in [1] only \\
+A5 & Heuristic keys fixed at insertion (re-keying studied as ablation) & Standard heap A$^*$; paper silent \\
+A6 & Meeting rule: node known to the other front & Paper: ``meet in the middle'' \\
+A7 & Metric definitions as in Section V & Paper does not define them \\
+A8 & Python, ms timing, median of 10 runs & Paper: MATLAB 2018b, seconds, protocol unknown \\
+A9 & Spline spacing d = min(1.5, $\frac{1}{4}$$\cdot$shorter leg), 15 samples & Spacing not given \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Experimental Setup}
+
+\begin{itemize}
+\item Hardware/software: Apple M4, 16 GB RAM, 10 cores; macOS-26.6.2-arm64-arm-64bit-Mach-O; CPU only, no GPU; Python 3.14.7, NumPy 2.5.4, SciPy 1.18.1, Matplotlib 3.11.2 (results/environment.txt).
+\item Experiment 1 -- reproduction of Tables 2--6: five planners on the four digitised maps A--D; $\omega$ = $\eta$ = 0.5; Improved A$^*$ weight 1.5.
+\item Experiment 2 -- reproduction of Table 1: $\omega$ from 0 to 1 in steps of 0.1 ($\eta$ = 1 $-$ $\omega$), average over the four digitised tuning maps.
+\item Experiment 3 -- multiple runs: 240 random maps (4 sizes $\times$ 3 densities $\times$ 20 seeds); paired two-sided Wilcoxon signed-rank test [13] of VNS-BA$^*$ against each baseline.
+\item Experiment 4 -- ablation: remove one VNS-BA$^*$ component at a time (8-neighbourhood only, no pruning, no spline, no e\^{}$\rho$, $\omega$/$\eta$ extremes, re-keyed open list).
+\item Randomness: all planners are deterministic, so repetitions only average timing noise (10 runs, median; 3 runs on random maps). The only seeded component is random-map generation (seeds 0--19).
+\end{itemize}
+
+\section{Results and Comparison}
+
+\subsection{Reproduction on the paper's maps}
+
+Table IV gives the comparison in the format required by the assignment for VNS-BA$^*$. Tables V--VIII give the other planners.
+
+
+\begin{table}[!tb]
+\caption{VNS-BA$^*$: published versus our result (difference = ours $-$ published)}\label{tab:vns}
+\centering
+\scriptsize
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Map} & \textbf{Metric} & \textbf{Published} & \textbf{Our result} & \textbf{Difference} \\
+\midrule
+A & Nodes (expanded) & 100 & 17 & -83 \\
+A & Nodes (generated) & 100 & 82 & -18 \\
+A & Turns & 4 & 3 & -1 \\
+A & Turn angles (deg) & 208.967 & 90.515 & -118.452 \\
+A & Time (s $|$ ms) & 2.553 s & 1.01 ms & n/a \\
+A & Path length & 27.476 & 28.302 & +0.826 \\
+B & Nodes (expanded) & 252 & 38 & -214 \\
+B & Nodes (generated) & 252 & 183 & -69 \\
+B & Turns & 4 & 5 & +1 \\
+B & Turn angles (deg) & 289.823 & 127.645 & -162.178 \\
+B & Time (s $|$ ms) & 20.419 s & 1.98 ms & n/a \\
+B & Path length & 61.263 & 58.583 & -2.68 \\
+C & Nodes (expanded) & 257 & 44 & -213 \\
+C & Nodes (generated) & 257 & 226 & -31 \\
+C & Turns & 4 & 4 & +0 \\
+C & Turn angles (deg) & 163.072 & 189.638 & +26.566 \\
+C & Time (s $|$ ms) & 12.33 s & 2.94 ms & n/a \\
+C & Path length & 57.517 & 57.818 & +0.301 \\
+D & Nodes (expanded) & 355 & 72 & -283 \\
+D & Nodes (generated) & 355 & 350 & -5 \\
+D & Turns & 14 & 12 & -2 \\
+D & Turn angles (deg) & 672.95 & 334.686 & -338.264 \\
+D & Time (s $|$ ms) & 35.345 s & 4.25 ms & n/a \\
+D & Path length & 103.7 & 98.627 & -5.073 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[!tb]
+\caption{Number of turns, published / ours}\label{tab:turns}
+\centering
+\scriptsize
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Planner} & \textbf{Map A} & \textbf{Map B} & \textbf{Map C} & \textbf{Map D} \\
+\midrule
+A$^*$ & 7 / 8 & 9 / 12 & 7 / 18 & 25 / 20 \\
+Impr. A$^*$ [3] & 7 / 11 & 11 / 9 & 7 / 26 & 27 / 27 \\
+BA$^*$ & 10 / 10 & 12 / 14 & 8 / 14 & 24 / 28 \\
+Impr. BA$^*$ [4] & 14 / 10 & 18 / 14 & 21 / 8 & 30 / 28 \\
+VNS-BA$^*$ & 4 / 3 & 4 / 5 & 4 / 4 & 14 / 12 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!tb]
+\caption{Path length, published / ours}\label{tab:length}
+\centering
+\scriptsize
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Planner} & \textbf{Map A} & \textbf{Map B} & \textbf{Map C} & \textbf{Map D} \\
+\midrule
+A$^*$ & 28.627 / 28.627 & 61.598 / 61.598 & 59.385 / 59.385 & 103.297 / 102.125 \\
+Impr. A$^*$ [3] & 28.627 / 29.799 & 64.083 / 61.598 & 69.083 / 61.042 & 104.125 / 103.296 \\
+BA$^*$ & 28.627 / 28.627 & 61.598 / 63.255 & 59.385 / 59.385 & 102.125 / 104.368 \\
+Impr. BA$^*$ [4] & 29.213 / 29.799 & 61.598 / 61.598 & 61.598 / 59.385 & 106.225 / 103.296 \\
+VNS-BA$^*$ & 27.476 / 28.302 & 61.263 / 58.583 & 57.517 / 57.818 & 103.7 / 98.627 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!tb]
+\caption{Nodes: published / our expanded / our generated}\label{tab:nodes}
+\centering
+\scriptsize
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Planner} & \textbf{Map A} & \textbf{Map B} & \textbf{Map C} & \textbf{Map D} \\
+\midrule
+A$^*$ & 84 / 110 / 163 & 345 / 481 / 561 & 423 / 533 / 648 & 352 / 1302 / 1453 \\
+Impr. A$^*$ [3] & 81 / 28 / 90 & 277 / 165 / 291 & 258 / 79 / 210 & 344 / 121 / 335 \\
+BA$^*$ & 88 / 54 / 100 & 286 / 316 / 405 & 564 / 197 / 328 & 611 / 652 / 839 \\
+Impr. BA$^*$ [4] & 91 / 24 / 85 & 263 / 50 / 170 & 239 / 54 / 186 & 392 / 83 / 295 \\
+VNS-BA$^*$ & 100 / 17 / 82 & 252 / 38 / 183 & 257 / 44 / 226 & 355 / 72 / 350 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!tb]
+\caption{Time: published (s, MATLAB) $|$ ours total / search-only (ms, Python)}\label{tab:time}
+\centering
+\scriptsize
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Planner} & \textbf{Map A} & \textbf{Map B} & \textbf{Map C} & \textbf{Map D} \\
+\midrule
+A$^*$ & 4.35 s $|$ 0.48 / 0.48 ms & 154.602 s $|$ 2.23 / 2.23 ms & 296.377 s $|$ 2.34 / 2.34 ms & 108.308 s $|$ 6.52 / 6.52 ms \\
+Impr. A$^*$ [3] & 3.597 s $|$ 0.14 / 0.14 ms & 104.956 s $|$ 0.78 / 0.78 ms & 72.996 s $|$ 0.41 / 0.41 ms & 105.124 s $|$ 0.64 / 0.64 ms \\
+BA$^*$ & 2.155 s $|$ 0.27 / 0.27 ms & 28.129 s $|$ 1.58 / 1.58 ms & 212.65 s $|$ 0.99 / 0.99 ms & 80.221 s $|$ 3.51 / 3.51 ms \\
+Impr. BA$^*$ [4] & 3.247 s $|$ 0.27 / 0.27 ms & 33.863 s $|$ 0.61 / 0.61 ms & 22.531 s $|$ 1.02 / 1.02 ms & 66.982 s $|$ 1.05 / 1.05 ms \\
+VNS-BA$^*$ & 2.553 s $|$ 1.01 / 0.41 ms & 20.419 s $|$ 1.98 / 0.94 ms & 12.33 s $|$ 2.94 / 1.96 ms & 35.345 s $|$ 4.25 / 1.82 ms \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!tb]
+\centering
+\includegraphics[width=0.95\textwidth]{../results/map_A.png}\\[2pt]
+\includegraphics[width=0.95\textwidth]{../results/map_B.png}\\[2pt]
+\includegraphics[width=0.95\textwidth]{../results/map_C.png}\\[2pt]
+\includegraphics[width=0.95\textwidth]{../results/map_D.png}
+\caption{Paths of the five planners on the digitised maps A (20$\times$20), B (40$\times$40), C (60$\times$60) and D (80$\times$80), top to bottom; red circle = start, green square = goal.}
+\end{figure*}
+
+Improvement ratios as defined in the paper, (other $-$ VNS-BA$^*$)/other, averaged over the four maps are in Table IX (published / ours).
+
+
+\begin{table*}[!tb]
+\caption{Average improvement of VNS-BA$^*$ over each baseline, \% (published / ours)}\label{tab:t6}
+\centering
+\scriptsize
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Baseline} & \textbf{Turns} & \textbf{Angles} & \textbf{Length} & \textbf{Nodes (gen.)} & \textbf{Time} \\
+\midrule
+A$^*$ & 46.3 / 59.7 & 37.6 / 72.7 & 1.8 / 3.0 & 11.6 / 64.5 & 72.8 / -22.7 \\
+Impr. A$^*$ [3] & 49.4 / 64.3 & 50.6 / 76.8 & 6.4 / 4.9 & -4.3 / 8.5 & 64.8 / -490.4 \\
+BA$^*$ & 54.6 / 65.7 & 48.1 / 75.7 & 1.5 / 4.2 & 23.6 / 40.5 & 39.8 / -127.7 \\
+Impr. BA$^*$ [4] & 70.9 / 60.4 & 66.2 / 70.1 & 3.9 / 4.3 & -1.0 / -11.1 & 38.4 / -247.4 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Weight sweep (paper Table 1)}
+
+\begin{table*}[!tb]
+\caption{$\omega$/$\eta$ sweep on the digitised tuning maps (published / ours)}\label{tab:omega}
+\centering
+\scriptsize
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{$\omega$ / $\eta$} & \textbf{Nodes pub} & \textbf{Nodes ours} & \textbf{Length pub} & \textbf{Length ours} & \textbf{Time pub} & \textbf{Time ours} \\
+\midrule
+0.0 / 1.0 & 97.5 & 22.5 & 24.41 & 22.65 & 1.65 s & 1.17 ms \\
+0.1 / 0.9 & 92.5 & 23.75 & 25.12 & 22.85 & 1.83 s & 1.17 ms \\
+0.2 / 0.8 & 91.75 & 24 & 24.05 & 23.15 & 1.81 s & 1.15 ms \\
+0.3 / 0.7 & 89 & 23 & 24.13 & 22.68 & 1.73 s & 1.11 ms \\
+0.4 / 0.6 & 79.75 & 19.5 & 24.12 & 22.66 & 1.27 s & 1.08 ms \\
+0.5 / 0.5 & 78 & 19 & 24.28 & 22.65 & 0.94 s & 1.08 ms \\
+0.6 / 0.4 & 83 & 20 & 25.39 & 23.1 & 1.2 s & 1.27 ms \\
+0.7 / 0.3 & 81.75 & 20.75 & 24.37 & 23.4 & 1.24 s & 1.24 ms \\
+0.8 / 0.2 & 83.75 & 22.5 & 25.42 & 23.17 & 1.28 s & 1.32 ms \\
+0.9 / 0.1 & 85.25 & 23.5 & 25.32 & 22.95 & 1.27 s & 1.12 ms \\
+1.0 / 0.0 & 85.5 & 25.75 & 25.77 & 23.17 & 1.31 s & 1.16 ms \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!tb]
+\centering
+\includegraphics[width=0.95\textwidth]{../results/omega_eta.png}
+\caption{$\omega$/$\eta$ sweep: ours versus published Table 1.}
+\end{figure*}
+
+\subsection{Multiple runs on random maps}
+
+Table XI reports means pooled over the three densities (60 maps per size); Table XII the share of maps on which VNS-BA$^*$ is strictly better than each baseline (order: A$^*$, Impr. A$^*$, BA$^*$, Impr. BA$^*$), an asterisk marking a significant paired Wilcoxon difference (p $<$ 0.05).
+
+
+\begin{table*}[!tb]
+\caption{Random maps: means over 60 maps per size (time = search only, ms)}\label{tab:rand}
+\centering
+\scriptsize
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Size} & \textbf{Planner} & \textbf{Turns} & \textbf{Angles} & \textbf{Length} & \textbf{Nodes (exp.)} & \textbf{Search ms} \\
+\midrule
+20x20 & A$^*$ & 5.8 & 261 & 28.0 & 61.3 & 0.30 \\
+20x20 & Impr. A$^*$ [3] & 6.9 & 314 & 28.2 & 22.8 & 0.10 \\
+20x20 & BA$^*$ & 5.9 & 272 & 28.1 & 36.8 & 0.20 \\
+20x20 & Impr. BA$^*$ [4] & 8.1 & 410 & 29.5 & 22.8 & 0.30 \\
+20x20 & VNS-BA$^*$ & 3.9 & 133 & 28.0 & 20.7 & 0.50 \\
+40x40 & A$^*$ & 11.8 & 531 & 57.5 & 268.7 & 1.20 \\
+40x40 & Impr. A$^*$ [3] & 14.2 & 652 & 58.2 & 46.9 & 0.30 \\
+40x40 & BA$^*$ & 11.8 & 544 & 57.8 & 124.4 & 0.60 \\
+40x40 & Impr. BA$^*$ [4] & 16.9 & 856 & 60.4 & 46.3 & 0.60 \\
+40x40 & VNS-BA$^*$ & 8.8 & 266 & 57.6 & 42.5 & 0.90 \\
+60x60 & A$^*$ & 17.4 & 786 & 86.7 & 558.3 & 2.60 \\
+60x60 & Impr. A$^*$ [3] & 21.3 & 964 & 87.6 & 69.6 & 0.40 \\
+60x60 & BA$^*$ & 17.1 & 792 & 87.1 & 254.6 & 1.30 \\
+60x60 & Impr. BA$^*$ [4] & 25.5 & 1265 & 90.9 & 71.6 & 1.00 \\
+60x60 & VNS-BA$^*$ & 14.3 & 406 & 87.1 & 64.8 & 1.50 \\
+80x80 & A$^*$ & 21.3 & 962 & 115.9 & 1003.4 & 4.70 \\
+80x80 & Impr. A$^*$ [3] & 27.7 & 1262 & 117.5 & 93.5 & 0.50 \\
+80x80 & BA$^*$ & 22.1 & 1014 & 116.3 & 454.4 & 2.30 \\
+80x80 & Impr. BA$^*$ [4] & 34.0 & 1676 & 122.1 & 94.8 & 1.30 \\
+80x80 & VNS-BA$^*$ & 18.4 & 558 & 116.7 & 85.3 & 1.90 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[!tb]
+\caption{Share of maps where VNS-BA$^*$ is better ($^*$ = p $<$ 0.05)}\label{tab:sig}
+\centering
+\scriptsize
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Size} & \textbf{Metric} & \textbf{vs A$^*$} & \textbf{vs Impr. A$^*$} & \textbf{vs BA$^*$} & \textbf{vs Impr. BA$^*$} \\
+\midrule
+20x20 & turns & 73\%$^*$ & 80\%$^*$ & 75\%$^*$ & 88\%$^*$ \\
+20x20 & angles & 78\%$^*$ & 88\%$^*$ & 82\%$^*$ & 92\%$^*$ \\
+20x20 & nodes & 100\%$^*$ & 77\%$^*$ & 100\%$^*$ & 75\%$^*$ \\
+20x20 & length & 55\% & 62\%$^*$ & 58\% & 87\%$^*$ \\
+40x40 & turns & 83\%$^*$ & 93\%$^*$ & 80\%$^*$ & 95\%$^*$ \\
+40x40 & angles & 98\%$^*$ & 100\%$^*$ & 97\%$^*$ & 100\%$^*$ \\
+40x40 & nodes & 100\%$^*$ & 78\%$^*$ & 100\%$^*$ & 82\%$^*$ \\
+40x40 & length & 70\% & 78\%$^*$ & 70\% & 88\%$^*$ \\
+60x60 & turns & 75\%$^*$ & 87\%$^*$ & 72\%$^*$ & 97\%$^*$ \\
+60x60 & angles & 97\%$^*$ & 97\%$^*$ & 97\%$^*$ & 100\%$^*$ \\
+60x60 & nodes & 100\%$^*$ & 73\%$^*$ & 100\%$^*$ & 77\%$^*$ \\
+60x60 & length & 53\% & 65\%$^*$ & 62\% & 97\%$^*$ \\
+80x80 & turns & 77\%$^*$ & 95\%$^*$ & 83\%$^*$ & 100\%$^*$ \\
+80x80 & angles & 98\%$^*$ & 100\%$^*$ & 100\%$^*$ & 100\%$^*$ \\
+80x80 & nodes & 100\%$^*$ & 80\%$^*$ & 100\%$^*$ & 82\%$^*$ \\
+80x80 & length & 50\% & 73\%$^*$ & 53\% & 98\%$^*$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[!tb]
+\centering
+\includegraphics[width=0.95\textwidth]{../results/random_summary.png}
+\caption{Random maps, 20 \% obstacles, means over 20 maps.}
+\end{figure*}
+
+\subsection{Ablation}
+
+\begin{table*}[!tb]
+\caption{Ablation: mean over maps A--D $|$ random 60$\times$60, 20 \% (20 maps)}\label{tab:abl}
+\centering
+\scriptsize
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Variant} & \textbf{Nodes A--D} & \textbf{Turns A--D} & \textbf{Length A--D} & \textbf{Nodes rnd} & \textbf{Turns rnd} & \textbf{Length rnd} \\
+\midrule
+full VNS-BA$^*$ & 42.8 & 6.0 & 60.8 & 64.6 & 14.8 & 86.4 \\
+8-neighbourhood only & 60.0 & 5.2 & 61.9 & 72.0 & 15.2 & 86.5 \\
+no pruning & 42.8 & 17.0 & 65.5 & 64.6 & 26.2 & 89.2 \\
+no spline smoothing & 42.8 & 6.0 & 61.1 & 64.6 & 14.8 & 86.7 \\
+no obstacle factor e\^{}rho & 44.0 & 6.0 & 60.8 & 65.4 & 13.7 & 88.1 \\
+omega=1, eta=0 & 38.8 & 6.2 & 60.8 & 62.0 & 14.5 & 85.8 \\
+omega=0, eta=1 & 85.8 & 4.5 & 63.6 & 74.3 & 14.6 & 86.9 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Critical Analysis and Discussion}
+
+\subsection{Verdict}
+
+\begin{table*}[!tb]
+\caption{Claim-by-claim verdict (A = comparable, B = improved, C = lower)}\label{tab:verdict}
+\centering
+\scriptsize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xl}
+\toprule
+\textbf{Published claim} & \textbf{Our evidence} & \textbf{Verdict} \\
+\midrule
+Far fewer turns & 3/5/4/12 vs 4/4/4/14; $-$60 \% vs A$^*$ on average; significant on all random sizes & A \\
+Smaller total turn angle & Lower on 3 of 4 maps vs published value; 70--77 \% below baselines on average & A (B in magnitude) \\
+Shortest or equal path & Shortest on A--D; equal to A$^*$/BA$^*$ on random maps (p $\ge$ 0.099), shorter than the improved variants (p $<$ 0.02) & A \\
+Fewer expanded nodes on large maps & Fewest expanded nodes everywhere; generated nodes 82--350 vs paper 100--355 (same scale) & A \\
+Faster planning time & Search-only time is below A$^*$ on all four maps (roughly 15 \%, 58 \%, 15 \% and 72 \% faster; timings vary by about 1 point between runs); total time (with spline fitting) is slower than A$^*$ on A and C and slower than both improved variants on every map & C \\
+$\omega$ = $\eta$ = 0.5 is optimal & Minimum nodes and length at $\omega$ = 0.5 on digitised tuning maps; on random maps $\omega$ = 1 is marginally better & A (tuning maps), not general \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+Overall: (A) comparable for path-quality claims; (C) lower for planning time. A higher or lower number alone is not treated as improvement or failure; each difference is explained below.
+
+
+\subsection{Sources of difference}
+
+\begin{itemize}
+\item Dataset and preprocessing. Maps are digitised, not the authors' files; start and goal come from marker centroids. Exact A$^*$ length agreement on A, B, C shows the maps are faithful, but a few cells may differ, and the residual difference on D (102.125 vs 103.297) is notable: 102.125 also appears as the published BA$^*$ length on D, so it is probably the optimal 8-connected length and the published A$^*$ value slightly suboptimal (heuristic switching makes h inadmissible).
+\item Settings and parameters. $\omega$ = $\eta$ = 0.5 as published; the 13-neighbourhood cells, spline spacing and baseline internals were assumed (A2--A4, A9). The baselines are the weakest link: e.g. our Improved A$^*$ is a greedy weighted A$^*$, so it is faster and shorter on some maps than the published ``Improved A$^*$'', which makes the gains of VNS-BA$^*$ over it incomparable in magnitude (Table IX).
+\item Randomness. Everything is deterministic, so only timing varies between repetitions. Tie-breaking in the open list is a hidden source of difference (our A$^*$ has 18 turns on C versus 7 published for an equal-length path). The random-map study quantifies map-to-map variation, which the paper does not.
+\item Software, hardware, units. MATLAB seconds versus Python milliseconds are not comparable. The published times (4--300 s for $\le$ 80$\times$80 grids) point to list-scanning implementations; ours uses a heap. The ablation shows how sensitive time is to this choice: re-scoring the open list on every pop makes VNS-BA$^*$ 3--75 times slower.
+\item Missing details. ``Number of nodes'' is undefined; our generated-node counts for VNS-BA$^*$ (82, 183, 226, 350) are close to the published 100, 252, 257, 355, while our expanded counts (17--72) are far lower, so the paper most likely counts visited cells (the coloured cells in its figures).
+\item Deviations introduced. Stand-in baselines; fixed heap keys; a stop rule based on shared nodes; explicit separation of search and post-processing time.
+\end{itemize}
+
+\subsection{Why planning time is not reproduced}
+
+The extra work per expansion in VNS-BA$^*$ is real: up to 13 neighbours, and every heuristic call performs two Bresenham line-of-sight scans and one integral-image lookup. Post-processing adds a spline fit per turn; of the roughly 4 ms total on random 60$\times$60 maps (20 \% obstacles), only about 1.3 ms is search. Search-only time shows the trend the paper describes: the advantage over A$^*$ grows with map size (A: 0.41 vs 0.48 ms, D: 1.83 vs 6.51 ms) and VNS-BA$^*$ overtakes plain BA$^*$ on the 80$\times$80 random maps (about 1.9 vs 2.3 ms search time, p $<$ 0.02). Against the improved baselines the claim fails, but those are our stand-ins and are greedy by construction, so this comparison should not be over-interpreted.
+
+
+\subsection{Where the gains come from}
+
+The ablation attributes the turn reduction mainly to pruning (turns 3$\rightarrow$11, 5$\rightarrow$18, 4$\rightarrow$13, 12$\rightarrow$26 on A--D without it; 14.9$\rightarrow$26.3 on random maps) and the node reduction to the 8-11-13 neighbourhood (expanded nodes +12 \% to +55 \% without it). The e\^{}$\rho$ factor has a small effect ($\approx$ +1--2 \% nodes, +2 \% length on random maps), and $\omega$/$\eta$ matter moderately ($\eta$-only, $\omega$ = 0, costs +15 \% nodes on random maps; $\omega$-only is 4 \% better), consistent with the shallow curve of the paper's Table 1.
+
+
+\subsection{Internal consistency of the article}
+
+Recomputing Table 6 from Tables 2--5 (tools/check\_paper\_table6.py) shows that 6 of the 80 printed entries differ by more than 0.1 percentage points, e.g. Improved A$^*$, map D, nodes: printed +3.20 \%, recomputed $-$3.20 \% (sign), and BA$^*$, map D, angles: printed 50.15 \%, recomputed 37.69 \%. These look like transcription errors and do not alter the conclusions, but they illustrate why independent recomputation is valuable.
+
+
+\section{Limitations}
+
+\begin{itemize}
+\item Maps are digitised and the two comparison algorithms [3], [4] are approximations, so absolute numbers cannot match the paper; only trends are comparable.
+\item Timing in Python on one machine is not comparable to published MATLAB timings; it is dominated by implementation constants on grids this small.
+\item Only static, known, 8-connected grids are studied; kinematic feasibility of the smoothed path was not tested on a robot, and the smoothing check is cell-based.
+\item The random-map study uses one obstacle model (independent cells), which is easier than the structured maps of the paper.
+\item Some design choices (A2, A5, A6, A9) could influence the results; the ablation covers A5 but not every alternative.
+\end{itemize}
+
+\section{Conclusion}
+
+VNS-BA$^*$ was re-implemented independently from the article. On digitised copies of the paper's maps it reproduces the central quality claims: far fewer turns (3/5/4/12 versus 4/4/4/14 published), smaller turning angles, shortest paths on all four maps and 6--18 times fewer expanded nodes than A$^*$; the exact match of our A$^*$ path lengths with the published ones on three maps supports the fidelity of the setup. A 240-map statistical study confirms the turn and node reductions with p $<$ 0.001 at equal path length. The published speed-up and the generality of $\omega$ = $\eta$ = 0.5 are only partially reproduced: search time improves over A$^*$ as maps grow, but total time in Python is higher because of spline fitting and the heavier heuristic. Missing definitions in the article (node count, 13-neighbourhood cells, baseline details) and six inconsistent entries in its Table 6 limit exact reproducibility, so we rate the study (A) comparable for path quality and (C) lower for planning time.
+
+
+\clearpage
+\begin{thebibliography}{99}
+
+\bibitem{r1} P. Li, Y. Li, and X. Dai, ``VNS-BA$^*$: An improved bidirectional A$^*$ path planning algorithm based on variable neighborhood search,'' Sensors, vol. 24, no. 21, Art. no. 6929, Oct. 2024, doi: 10.3390/s24216929.
+
+\bibitem{r2} P. E. Hart, N. J. Nilsson, and B. Raphael, ``A formal basis for the heuristic determination of minimum cost paths,'' IEEE Trans. Syst. Sci. Cybern., vol. SSC-4, no. 2, pp. 100--107, Jul. 1968.
+
+\bibitem{r3} Y. Liu, C. Wang, H. Wu, and Y. Wei, ``Mobile robot path planning based on kinematically constrained A-star algorithm and DWA fusion algorithm,'' Mathematics, vol. 11, no. 21, Art. no. 4552, 2023.
+
+\bibitem{r4} H. Zhang, Y. Tao, and W. Zhu, ``Global path planning of unmanned surface vehicle based on improved A-star algorithm,'' Sensors, vol. 23, no. 14, Art. no. 6647, 2023.
+
+\bibitem{r5} N. Mladenovi\'{c} and P. Hansen, ``Variable neighborhood search,'' Comput. Oper. Res., vol. 24, no. 11, pp. 1097--1100, 1997.
+
+\bibitem{r6} I. Pohl, ``Bidirectional search,'' in Machine Intelligence 6, B. Meltzer and D. Michie, Eds. Edinburgh, U.K.: Edinburgh Univ. Press, 1971, pp. 127--140.
+
+\bibitem{r7} C. Li, X. Huang, J. Ding, K. Song, and S. Lu, ``Global path planning based on a bidirectional alternating search A$^*$ algorithm for mobile robots,'' Comput. Ind. Eng., vol. 168, Art. no. 108123, 2022.
+
+\bibitem{r8} C. de Boor, A Practical Guide to Splines. New York, NY, USA: Springer-Verlag, 1978.
+
+\bibitem{r9} J. E. Bresenham, ``Algorithm for computer control of a digital plotter,'' IBM Syst. J., vol. 4, no. 1, pp. 25--30, 1965.
+
+\bibitem{r10} P. Virtanen et al., ``SciPy 1.0: Fundamental algorithms for scientific computing in Python,'' Nature Methods, vol. 17, pp. 261--272, 2020.
+
+\bibitem{r11} J. D. Hunter, ``Matplotlib: A 2D graphics environment,'' Comput. Sci. Eng., vol. 9, no. 3, pp. 90--95, 2007.
+
+\bibitem{r12} C. R. Harris et al., ``Array programming with NumPy,'' Nature, vol. 585, pp. 357--362, 2020.
+
+\bibitem{r13} F. Wilcoxon, ``Individual comparisons by ranking methods,'' Biometrics Bulletin, vol. 1, no. 6, pp. 80--83, 1945.
+
+\end{thebibliography}
+\end{document}

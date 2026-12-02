@@ -1,0 +1,6 @@
+python 3.14.7
+numpy 2.5.4
+scipy 1.18.1
+matplotlib 3.11.2
+platform macOS-26.6.2-arm64-arm-64bit-Mach-O
+hardware Apple M4, 16 GB RAM, 10 cores

@@ -1,0 +1,121 @@
+map,algorithm,metric,published,ours,diff
+A,A*,nodes,84,110,26
+A,A*,turns,7,8,1
+A,A*,angles,315,360.0,45.0
+A,A*,time,4.35,0.0004762290045619011,-4.35
+A,A*,length,28.627,28.627,0.0
+A,A*,nodes (generated),84,163,79
+A,Improved A* [28],nodes,81,28,-53
+A,Improved A* [28],turns,7,11,4
+A,Improved A* [28],angles,315,495.0,180.0
+A,Improved A* [28],time,3.597,0.00013906200183555484,-3.597
+A,Improved A* [28],length,28.627,29.799,1.172
+A,Improved A* [28],nodes (generated),81,90,9
+A,BA*,nodes,88,54,-34
+A,BA*,turns,10,10,0
+A,BA*,angles,450,450.0,0.0
+A,BA*,time,2.155,0.00027372949989512563,-2.155
+A,BA*,length,28.627,28.627,0.0
+A,BA*,nodes (generated),88,100,12
+A,Improved BA* [29],nodes,91,24,-67
+A,Improved BA* [29],turns,14,10,-4
+A,Improved BA* [29],angles,630,450.0,-180.0
+A,Improved BA* [29],time,3.247,0.00027097895508632064,-3.247
+A,Improved BA* [29],length,29.213,29.799,0.586
+A,Improved BA* [29],nodes (generated),91,85,-6
+A,VNS-BA*,nodes,100,17,-83
+A,VNS-BA*,turns,4,3,-1
+A,VNS-BA*,angles,208.967,90.515,-118.452
+A,VNS-BA*,time,2.553,0.0010053125442937016,-2.552
+A,VNS-BA*,length,27.476,28.302,0.826
+A,VNS-BA*,nodes (generated),100,82,-18
+B,A*,nodes,345,481,136
+B,A*,turns,9,12,3
+B,A*,angles,405,540.0,135.0
+B,A*,time,154.602,0.002230708545539528,-154.6
+B,A*,length,61.598,61.598,0.0
+B,A*,nodes (generated),345,561,216
+B,Improved A* [28],nodes,277,165,-112
+B,Improved A* [28],turns,11,9,-2
+B,Improved A* [28],angles,495,405.0,-90.0
+B,Improved A* [28],time,104.956,0.0007818954763934016,-104.955
+B,Improved A* [28],length,64.083,61.598,-2.485
+B,Improved A* [28],nodes (generated),277,291,14
+B,BA*,nodes,286,316,30
+B,BA*,turns,12,14,2
+B,BA*,angles,540,630.0,90.0
+B,BA*,time,28.129,0.0015836459933780134,-28.127
+B,BA*,length,61.598,63.255,1.657
+B,BA*,nodes (generated),286,405,119
+B,Improved BA* [29],nodes,263,50,-213
+B,Improved BA* [29],turns,18,14,-4
+B,Improved BA* [29],angles,810,630.0,-180.0
+B,Improved BA* [29],time,33.863,0.0006073335534892976,-33.862
+B,Improved BA* [29],length,61.598,61.598,0.0
+B,Improved BA* [29],nodes (generated),263,170,-93
+B,VNS-BA*,nodes,252,38,-214
+B,VNS-BA*,turns,4,5,1
+B,VNS-BA*,angles,289.823,127.645,-162.178
+B,VNS-BA*,time,20.419,0.0019807704957202077,-20.417
+B,VNS-BA*,length,61.263,58.583,-2.68
+B,VNS-BA*,nodes (generated),252,183,-69
+C,A*,nodes,423,533,110
+C,A*,turns,7,18,11
+C,A*,angles,315,810.0,495.0
+C,A*,time,296.377,0.002339687431231141,-296.375
+C,A*,length,59.385,59.385,0.0
+C,A*,nodes (generated),423,648,225
+C,Improved A* [28],nodes,258,79,-179
+C,Improved A* [28],turns,7,26,19
+C,Improved A* [28],angles,945,1215.0,270.0
+C,Improved A* [28],time,72.996,0.00040570797864347696,-72.996
+C,Improved A* [28],length,69.0833,61.042,-8.041
+C,Improved A* [28],nodes (generated),258,210,-48
+C,BA*,nodes,564,197,-367
+C,BA*,turns,8,14,6
+C,BA*,angles,360,630.0,270.0
+C,BA*,time,212.65,0.000989624997600913,-212.649
+C,BA*,length,59.3848,59.385,0.0
+C,BA*,nodes (generated),564,328,-236
+C,Improved BA* [29],nodes,239,54,-185
+C,Improved BA* [29],turns,21,8,-13
+C,Improved BA* [29],angles,990,360.0,-630.0
+C,Improved BA* [29],time,22.531,0.0010210624895989895,-22.53
+C,Improved BA* [29],length,61.598,59.385,-2.213
+C,Improved BA* [29],nodes (generated),239,186,-53
+C,VNS-BA*,nodes,257,44,-213
+C,VNS-BA*,turns,4,4,0
+C,VNS-BA*,angles,163.072,189.638,26.566
+C,VNS-BA*,time,12.33,0.002944187493994832,-12.327
+C,VNS-BA*,length,57.517,57.818,0.301
+C,VNS-BA*,nodes (generated),257,226,-31
+D,A*,nodes,352,1302,950
+D,A*,turns,25,20,-5
+D,A*,angles,1125,900.0,-225.0
+D,A*,time,108.308,0.006523729010950774,-108.301
+D,A*,length,103.297,102.125,-1.172
+D,A*,nodes (generated),352,1453,1101
+D,Improved A* [28],nodes,344,121,-223
+D,Improved A* [28],turns,27,27,0
+D,Improved A* [28],angles,1215,1215.0,0.0
+D,Improved A* [28],time,105.124,0.000644041458144784,-105.123
+D,Improved A* [28],length,104.125,103.296,-0.829
+D,Improved A* [28],nodes (generated),344,335,-9
+D,BA*,nodes,611,652,41
+D,BA*,turns,24,28,4
+D,BA*,angles,1080,1260.0,180.0
+D,BA*,time,80.221,0.003507561981678009,-80.217
+D,BA*,length,102.125,104.368,2.243
+D,BA*,nodes (generated),611,839,228
+D,Improved BA* [29],nodes,392,83,-309
+D,Improved BA* [29],turns,30,28,-2
+D,Improved BA* [29],angles,1350,1260.0,-90.0
+D,Improved BA* [29],time,66.982,0.0010510829742997885,-66.981
+D,Improved BA* [29],length,106.225,103.296,-2.929
+D,Improved BA* [29],nodes (generated),392,295,-97
+D,VNS-BA*,nodes,355,72,-283
+D,VNS-BA*,turns,14,12,-2
+D,VNS-BA*,angles,672.95,334.686,-338.264
+D,VNS-BA*,time,35.345,0.00424820848274976,-35.341
+D,VNS-BA*,length,103.7,98.627,-5.073
+D,VNS-BA*,nodes (generated),355,350,-5

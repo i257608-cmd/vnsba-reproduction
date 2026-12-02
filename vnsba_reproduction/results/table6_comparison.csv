@@ -1,0 +1,97 @@
+algorithm,map,metric,published_pct,ours_pct
+A*,A,nodes,-19.05,84.55
+A*,A,turns,42.86,62.5
+A*,A,angles,33.66,74.86
+A*,A,time,41.31,-111.1
+A*,A,length,4.02,1.14
+A*,A,nodes (generated),-19.05,49.69
+A*,B,nodes,26.96,92.1
+A*,B,turns,55.56,58.33
+A*,B,angles,28.44,76.36
+A*,B,time,86.79,11.2
+A*,B,length,0.54,4.89
+A*,B,nodes (generated),26.96,67.38
+A*,C,nodes,39.24,91.74
+A*,C,turns,42.86,77.78
+A*,C,angles,48.23,76.59
+A*,C,time,95.84,-25.84
+A*,C,length,3.15,2.64
+A*,C,nodes (generated),39.24,65.12
+A*,D,nodes,-0.85,94.47
+A*,D,turns,44.0,40.0
+A*,D,angles,40.18,62.81
+A*,D,time,67.37,34.88
+A*,D,length,-0.39,3.43
+A*,D,nodes (generated),-0.85,75.91
+Improved A* [28],A,nodes,-23.46,39.29
+Improved A* [28],A,turns,42.86,72.73
+Improved A* [28],A,angles,33.66,81.71
+Improved A* [28],A,time,29.02,-622.92
+Improved A* [28],A,length,4.02,5.02
+Improved A* [28],A,nodes (generated),-23.46,8.89
+Improved A* [28],B,nodes,9.03,76.97
+Improved A* [28],B,turns,63.64,44.44
+Improved A* [28],B,angles,41.45,68.48
+Improved A* [28],B,time,80.55,-153.33
+Improved A* [28],B,length,4.4,4.89
+Improved A* [28],B,nodes (generated),9.03,37.11
+Improved A* [28],C,nodes,0.39,44.3
+Improved A* [28],C,turns,42.86,84.62
+Improved A* [28],C,angles,82.74,84.39
+Improved A* [28],C,time,83.11,-625.69
+Improved A* [28],C,length,16.74,5.28
+Improved A* [28],C,nodes (generated),0.39,-7.62
+Improved A* [28],D,nodes,-3.2,40.5
+Improved A* [28],D,turns,48.15,55.56
+Improved A* [28],D,angles,44.61,72.45
+Improved A* [28],D,time,66.38,-559.62
+Improved A* [28],D,length,0.41,4.52
+Improved A* [28],D,nodes (generated),-3.2,-4.48
+BA*,A,nodes,-13.64,68.52
+BA*,A,turns,60.0,70.0
+BA*,A,angles,53.56,79.89
+BA*,A,time,-18.47,-267.26
+BA*,A,length,4.02,1.14
+BA*,A,nodes (generated),-13.64,18.0
+BA*,B,nodes,11.89,87.97
+BA*,B,turns,66.67,64.29
+BA*,B,angles,46.33,79.74
+BA*,B,time,27.41,-25.08
+BA*,B,length,0.54,7.39
+BA*,B,nodes (generated),11.89,54.81
+BA*,C,nodes,54.43,77.66
+BA*,C,turns,50.0,71.43
+BA*,C,angles,54.7,69.9
+BA*,C,time,94.2,-197.51
+BA*,C,length,3.15,2.64
+BA*,C,nodes (generated),54.43,31.1
+BA*,D,nodes,41.9,88.96
+BA*,D,turns,41.67,57.14
+BA*,D,angles,37.69,73.44
+BA*,D,time,55.94,-21.12
+BA*,D,length,-1.54,5.5
+BA*,D,nodes (generated),41.9,58.28
+Improved BA* [29],A,nodes,-9.89,29.17
+Improved BA* [29],A,turns,71.43,70.0
+Improved BA* [29],A,angles,66.83,79.89
+Improved BA* [29],A,time,21.37,-270.99
+Improved BA* [29],A,length,5.95,5.02
+Improved BA* [29],A,nodes (generated),-9.89,3.53
+Improved BA* [29],B,nodes,4.18,24.0
+Improved BA* [29],B,turns,77.78,64.29
+Improved BA* [29],B,angles,64.22,79.74
+Improved BA* [29],B,time,39.7,-226.14
+Improved BA* [29],B,length,0.54,4.89
+Improved BA* [29],B,nodes (generated),4.18,-7.65
+Improved BA* [29],C,nodes,-7.53,18.52
+Improved BA* [29],C,turns,80.95,50.0
+Improved BA* [29],C,angles,83.53,47.32
+Improved BA* [29],C,time,45.28,-188.35
+Improved BA* [29],C,length,6.63,2.64
+Improved BA* [29],C,nodes (generated),-7.53,-21.51
+Improved BA* [29],D,nodes,9.44,13.25
+Improved BA* [29],D,turns,53.33,57.14
+Improved BA* [29],D,angles,50.15,73.44
+Improved BA* [29],D,time,47.23,-304.17
+Improved BA* [29],D,length,2.38,4.52
+Improved BA* [29],D,nodes (generated),9.44,-18.64

@@ -1,0 +1,4 @@
+.DS_Store
+LEARNING_GUIDE.md
+__pycache__/
+*.pyc

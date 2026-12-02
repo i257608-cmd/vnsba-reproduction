@@ -1,0 +1,9 @@
+{
+  "omega": 0.5,
+  "eta": 0.5,
+  "improved_astar_weight": 1.5,
+  "spline_samples": 15,
+  "timing_repetitions": 10,
+  "random_maps": {"sizes": [20, 40, 60, 80], "densities": [0.1, 0.2, 0.3], "seeds": 20, "timing_repetitions": 3},
+  "tuning_sweep_step": 0.1
+}
