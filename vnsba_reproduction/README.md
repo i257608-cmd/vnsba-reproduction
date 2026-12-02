@@ -29,7 +29,6 @@ python report/build_report.py        # rebuilds report/report.tex and the Word r
 | `tools/` | `digitize_maps.py` (map extraction), `check_paper_table6.py` (paper consistency check) |
 | `report/` | `report.tex` (IEEEtran), Word report, `content.py` (single source), `build_report.py` |
 | `DATASET.md`, `FEASIBILITY_ANALYSIS.md`, `VIVA_PREP.md` | dataset info, assignment section-3 answers, viva Q&A |
-| `LEARNING_GUIDE.md` | step-by-step beginner explanation |
 
 Outputs: `results.csv`, `comparison.csv` (published vs ours vs diff), `table6.csv`, `omega_eta.csv`/`.png`
 (Table 1 reproduction), `ablation.csv`, `table6_comparison.csv`, `random_*.csv/png`, `environment.txt` (library versions), `map_A..D.png`, `figures/`.
