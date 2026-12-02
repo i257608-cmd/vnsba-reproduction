@@ -12,7 +12,7 @@ python tests/test_planners.py        # self-check, prints "all ok"
 python run_experiments.py            # ~10 s; paper tables 1-6 + ablation  -> results/
 python run_random_maps.py            # ~25 s; 240 random maps + Wilcoxon   -> results/
 python make_figures.py               # schematic figures (add path/to/paper.pdf for digitisation_check.png)
-python report/build_report.py        # rebuilds report/report.tex and the Word report from results/
+python report/build_report.py        # rebuilds report/report.tex from results/; compile: tectonic report/report.tex
 # optional, only to re-digitise the maps from the paper PDF:  pip install pymupdf pillow
 #   python tools/digitize_maps.py path/to/sensors-24-06929.pdf
 ```
@@ -27,7 +27,7 @@ python report/build_report.py        # rebuilds report/report.tex and the Word r
 | `vnsba/paper_results.py` | published Tables 1-5 |
 | `run_experiments.py`, `run_random_maps.py` | paper reproduction; multi-seed study (all parameters in `config.json`) |
 | `tools/` | `digitize_maps.py` (map extraction), `check_paper_table6.py` (paper consistency check) |
-| `report/` | `report.tex` (IEEEtran), Word report, `content.py` (single source), `build_report.py` |
+| `report/` | `report.tex` (IEEEtran), `content.py` (single source), `build_report.py` |
 | `DATASET.md`, `FEASIBILITY_ANALYSIS.md`, `VIVA_PREP.md` | dataset info, assignment section-3 answers, viva Q&A |
 
 Outputs: `results.csv`, `comparison.csv` (published vs ours vs diff), `table6.csv`, `omega_eta.csv`/`.png`

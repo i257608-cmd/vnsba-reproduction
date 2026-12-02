@@ -121,7 +121,7 @@ os_ = next(l.split(" ", 1)[1] for l in ENV if l.startswith("platform"))
 
 # ---------- text ----------
 TITLE = "Independent Re-Implementation and Reproduction Study of VNS-BA*: An Improved Bidirectional A* Path Planning Algorithm Based on Variable Neighborhood Search"
-AUTHOR = "Muhammad Haseeb — 25I-7608\nMS Artificial Intelligence, Advanced AI (Assignment)\nFAST National University of Computer and Emerging Sciences, Islamabad"
+AUTHOR = "Muhammad Haseeb\nFAST National University of Computer and Emerging Sciences\nIslamabad, Pakistan"
 
 ABSTRACT = (
     "This report presents an independent re-implementation and reproduction study of VNS-BA*, a global grid path-planning "
@@ -152,14 +152,13 @@ add(("p", "Global path planning [1] computes a collision-free route for a mobile
           "VNS-BA* [1] stacks five improvements in a single pipeline."))
 add(("p", "Reproducing published algorithms is the only way to know which claims survive an independent reading of the text. "
           "This report documents such an attempt: we select one article without public source code, re-implement it, rebuild its "
-          "experiments, compare our numbers with the published ones, and analyse every difference. The contributions of this report are:"))
-add(("bullets", [
-    "a complete, independently written Python implementation of VNS-BA* and the four planners it is compared with;",
-    "digitised versions of the paper's four benchmark maps and four tuning maps, validated against the published A* path lengths;",
-    "a metric-by-metric comparison with the published tables, including the paper's Table 1 (ω/η sweep) and Table 6 (improvement ratios);",
-    "extra evidence the paper does not give: 240 random maps with paired statistical tests, a component ablation, and a search-time versus post-processing-time breakdown;",
-    "a list of the information missing from the article and an internal-consistency check of its tables.",
-]))
+          "experiments, compare our numbers with the published ones, and analyse every difference."))
+add(("p", "This report makes five contributions. First, it provides a complete, independently written Python implementation of VNS-BA* "
+          "and of the four planners it is compared with. Second, it provides digitised versions of the paper's four benchmark maps and four "
+          "tuning maps, validated against the published A* path lengths. Third, it compares every metric with the published tables, including "
+          "the paper's Table 1 (ω/η sweep) and Table 6 (improvement ratios). Fourth, it adds evidence the paper does not give: a study on 240 "
+          "random maps with paired statistical tests, a component ablation, and a breakdown of search time versus post-processing time. Finally, "
+          "it lists the information missing from the article and checks the internal consistency of its tables."))
 
 # ---------------- II. Research problem and selected article
 add(("h1", "Research Problem and Selected Article"))
@@ -172,32 +171,24 @@ add(("p", "The selected article is P. Li, Y. Li and X. Dai, “VNS-BA*: An impro
 add(("h2", "Problem, objectives and contributions"))
 add(("p", "Problem: traditional A* on grid maps traverses too many nodes, yields paths with many turns and large turning angles, and "
           "is slow on large, obstacle-rich maps. Objective: reduce redundant search, number of turns and total turning angle while keeping "
-          "the path short. The article claims five contributions:"))
-add(("numbered", [
-    "an adaptive 8-11-13 neighbourhood that expands extra nodes toward the target when the surroundings are free;",
-    "a bidirectional search in which each front aims at the current node of the opposite front;",
-    "a new heuristic combining the distance to the opposite current node and to the opposite start with an obstacle-density factor;",
-    "removal of redundant path turns by line-of-sight pruning;",
-    "cubic-spline smoothing applied only at the remaining turns.",
-]))
+          "the path short. The article claims five contributions: (1) an adaptive 8-11-13 neighbourhood that expands extra nodes toward the "
+          "target when the surroundings are free; (2) a bidirectional search in which each front aims at the current node of the opposite front; "
+          "(3) a new heuristic that combines the distance to the opposite current node and to the opposite start with an obstacle-density factor; "
+          "(4) removal of redundant path turns by line-of-sight pruning; and (5) cubic-spline smoothing applied only at the remaining turns."))
 add(("h2", "Feasibility and reproducibility assessment"))
-add(("p", "The seven questions of the assignment are answered below."))
-add(("numbered", [
-    "Problem and contributions: see Section II-B.",
-    "Methodology: grid-map bidirectional A* with the five components above (Section III).",
-    "Dataset: none in the usual sense. Experiments use four hand-designed grid maps (20×20 to 80×80) and four 20×20 tuning maps, "
-    "shown only as figures. They are not publicly released as files; we recovered them by digitising the figures (Section IV).",
-    "Tools and resources: the paper used MATLAB 2018b. Our implementation needs only Python 3 with NumPy, SciPy and Matplotlib on a CPU; "
-    "the paper-map experiments take about 10 seconds and the 240-map study about 25 seconds on a laptop CPU.",
-    "Practical feasibility: high. The algorithm is a small extension of A*, the maps are small, and no training or GPU is involved.",
-    "Sufficiency of details: partial. Equations (1)–(11) and the pruning and smoothing procedures are specified well enough to implement; "
-    "the exact weights and coordinates of the benchmark are not.",
-    "Missing or unclear: (i) the five extra cells of the 13-neighbourhood; (ii) start/goal coordinates (recoverable from the figures); "
-    "(iii) the definitions of “number of nodes” and “turns” (counted before or after smoothing); (iv) whether heuristic keys are re-evaluated "
-    "when the opposite front moves; (v) the termination/meeting rule; (vi) the implementation of baselines [8] and [9]; "
-    "(vii) the hardware and the exact timing protocol (times of 4–300 s on tiny grids suggest an unoptimised implementation); "
-    "(viii) the control-point spacing of the spline.",
-]))
+add(("p", "The method is grid-map bidirectional A* with the five components above (Section III). The article uses no dataset in the usual "
+          "sense: its experiments run on four hand-designed grid maps (20×20 to 80×80) and four 20×20 tuning maps that are shown only as "
+          "figures and are not released as files, so we recovered them by digitising the figures (Section IV). The paper used MATLAB 2018b, "
+          "whereas our implementation needs only Python 3 with NumPy, SciPy and Matplotlib on a CPU; the paper-map experiments take about "
+          "10 seconds and the 240-map study about 25 seconds on a laptop CPU. Practical feasibility is therefore high: the algorithm is a "
+          "small extension of A*, the maps are small, and no training or GPU is involved."))
+add(("p", "The level of detail is only partly sufficient. Equations (1)–(11) and the pruning and smoothing procedures are specified well "
+          "enough to implement, but the exact weights and coordinates of the benchmark are not. Eight points are missing or unclear: "
+          "(i) the five extra cells of the 13-neighbourhood; (ii) the start and goal coordinates, which can be recovered from the figures; "
+          "(iii) the definitions of “number of nodes” and “turns”, including whether turns are counted before or after smoothing; "
+          "(iv) whether heuristic keys are re-evaluated when the opposite front moves; (v) the termination or meeting rule; "
+          "(vi) the implementation of baselines [8] and [9]; (vii) the hardware and the exact timing protocol, where times of 4–300 s on "
+          "tiny grids suggest an unoptimised implementation; and (viii) the control-point spacing of the spline."))
 
 # ---------------- III. Methodology
 add(("h1", "Methodology"))
@@ -222,6 +213,8 @@ add(("p", "where ρ is the obstacle density inside the rectangle spanned by n an
           "derivatives (Eqs. (8)–(11) of [1]), and keeps straight sections untouched."))
 add(("fig", "results/figures/pipeline.png", "VNS-BA* pipeline implemented in this work; d₁ and d₂ are the distances to the opposite front's current node and start node (draw.io source: results/figures/pipeline.drawio).", False))
 add(("h2", "Independent implementation versus original"))
+add(("p", "Table {tab:orig} compares each component of the published method with our implementation. Where the article leaves a choice open, "
+          "we made the simplest choice consistent with its text and list it as an assumption in Section V."))
 add(("table", "Original methodology, our implementation, and modifications", ["Component", "Original paper", "Our implementation / modification"], [
     ["8-11-13 neighbourhood", "Extra 3 (axis) or 5 (quadrant) nodes; cells not listed", "Axis: cells 2, 3, 4 steps along the axis; quadrant: 5 outer-ring cells of the 5×5 block facing the target (A2)"],
     ["Bidirectional rule", "Target = opposite current node; meeting “in the middle”", "Alternating expansion; stop when a node is already known to the other front (A6)"],
@@ -301,19 +294,21 @@ add(("table", "Assumptions and deviations (all documented in README)", ["ID", "A
 
 # ---------------- VI. Experimental setup
 add(("h1", "Experimental Setup"))
-add(("bullets", [
-    f"Hardware/software: {hw}; {os_}; CPU only, no GPU; Python {ver['python']}, NumPy {ver['numpy']}, SciPy {ver['scipy']}, Matplotlib {ver['matplotlib']} (results/environment.txt).",
-    "Experiment 1 – reproduction of Tables 2–6: five planners on the four digitised maps A–D; ω = η = 0.5; Improved A* weight 1.5.",
-    "Experiment 2 – reproduction of Table 1: ω from 0 to 1 in steps of 0.1 (η = 1 − ω), average over the four digitised tuning maps.",
-    "Experiment 3 – multiple runs: 240 random maps (4 sizes × 3 densities × 20 seeds); paired two-sided Wilcoxon signed-rank test [13] of VNS-BA* against each baseline.",
-    "Experiment 4 – ablation: remove one VNS-BA* component at a time (8-neighbourhood only, no pruning, no spline, no e^ρ, ω/η extremes, re-keyed open list).",
-    "Randomness: all planners are deterministic, so repetitions only average timing noise (10 runs, median; 3 runs on random maps). The only seeded component is random-map generation (seeds 0–19).",
-]))
+add(("p", f"All experiments ran on {hw} ({os_}) using the CPU only, with Python {ver['python']}, NumPy {ver['numpy']}, SciPy {ver['scipy']} "
+          f"and Matplotlib {ver['matplotlib']}; the exact versions are recorded in results/environment.txt. Four experiments were carried out. "
+          "The first reproduces Tables 2–6 of the paper by running the five planners on the four digitised maps A–D with ω = η = 0.5 and an "
+          "Improved A* weight of 1.5. The second reproduces Table 1 by varying ω from 0 to 1 in steps of 0.1 (η = 1 − ω) and averaging over "
+          "the four digitised tuning maps. The third repeats the comparison on 240 random maps (4 sizes × 3 densities × 20 seeds) and tests "
+          "VNS-BA* against each baseline with a paired two-sided Wilcoxon signed-rank test [13]. The fourth is an ablation that removes one "
+          "VNS-BA* component at a time: the variable neighbourhood (8-neighbourhood only), pruning, spline smoothing, the e^ρ factor, the "
+          "balance of ω and η (both extremes), and fixed heap keys (open list re-keyed on every pop)."))
+add(("p", "All planners are deterministic, so repeated runs only average out timing noise; we report the median of 10 runs on the paper's "
+          "maps and of 3 runs on the random maps. The only seeded component is random-map generation (seeds 0–19)."))
 
 # ---------------- VII. Results
 add(("h1", "Results and Comparison"))
 add(("h2", "Reproduction on the paper's maps"))
-add(("p", "Table {tab:vns} gives the comparison in the format required by the assignment for VNS-BA*. Tables {tab:turns}–{tab:time} give the other planners."))
+add(("p", "Table {tab:vns} compares the published and reproduced results for VNS-BA*. Tables {tab:turns}–{tab:time} give the other planners."))
 add(("table", "VNS-BA*: published versus our result (difference = ours − published)", ["Map", "Metric", "Published", "Our result", "Difference"], t_vns, False, "vns"))
 add(("table", "Number of turns, published / ours", ["Planner", "Map A", "Map B", "Map C", "Map D"], per_alg("turns", lambda v: g(v, 0)), True, "turns"))
 add(("table", "Path length, published / ours", ["Planner", "Map A", "Map B", "Map C", "Map D"], per_alg("length"), True, "length"))
@@ -326,6 +321,9 @@ add(("figs", ["results/map_A.png", "results/map_B.png", "results/map_C.png", "re
 add(("p", "Improvement ratios as defined in the paper, (other − VNS-BA*)/other, averaged over the four maps are in Table {tab:t6} (published / ours)."))
 add(("table", "Average improvement of VNS-BA* over each baseline, % (published / ours)", ["Baseline", "Turns", "Angles", "Length", "Nodes (gen.)", "Time"], t_t6, True, "t6"))
 add(("h2", "Weight sweep (paper Table 1)"))
+add(("p", "Table {tab:omega} and the corresponding figure repeat the paper's ω/η sweep on the digitised tuning maps. As in the paper, the "
+          "number of nodes is lowest at ω = η = 0.5 (19.0 on average, against 22.5 at ω = 0 and 25.75 at ω = 1). Path length is almost flat "
+          "across the sweep (22.65–23.40), so the choice of weights mainly affects search effort, not path quality."))
 add(("table", "ω/η sweep on the digitised tuning maps (published / ours)", ["ω / η", "Nodes pub", "Nodes ours", "Length pub", "Length ours", "Time pub", "Time ours"], t_omega, True, "omega"))
 add(("fig", "results/omega_eta.png", "ω/η sweep: ours versus published Table 1.", True))
 add(("h2", "Multiple runs on random maps"))
@@ -335,11 +333,15 @@ add(("table", "Random maps: means over 60 maps per size (time = search only, ms)
 add(("table", "Share of maps where VNS-BA* is better (* = p < 0.05)", ["Size", "Metric", "vs A*", "vs Impr. A*", "vs BA*", "vs Impr. BA*"], t_sig, False, "sig"))
 add(("fig", "results/random_summary.png", "Random maps, 20 % obstacles, means over 20 maps.", True))
 add(("h2", "Ablation"))
+add(("p", "Table {tab:abl} removes one component of VNS-BA* at a time. Without the variable neighbourhood the planner expands 40 % more nodes "
+          "on maps A–D (60.0 versus 42.8), and without pruning the number of turns almost triples (17.0 versus 6.0). Removing spline smoothing "
+          "or the obstacle factor changes the results only slightly. Section VIII-D discusses these effects."))
 add(("table", "Ablation: mean over maps A–D | random 60×60, 20 % (20 maps)", ["Variant", "Nodes A–D", "Turns A–D", "Length A–D", "Nodes rnd", "Turns rnd", "Length rnd"], t_abl, True, "abl"))
 
 # ---------------- VIII. Critical analysis
 add(("h1", "Critical Analysis and Discussion"))
 add(("h2", "Verdict"))
+add(("p", "Table {tab:verdict} sets each claim of the article against our evidence and grades it as comparable (A), improved (B) or lower (C)."))
 add(("table", "Claim-by-claim verdict (A = comparable, B = improved, C = lower)", ["Published claim", "Our evidence", "Verdict"], [
     ["Far fewer turns", "3/5/4/12 vs 4/4/4/14; −60 % vs A* on average; significant on all random sizes", "A"],
     ["Smaller total turn angle", "Lower on 3 of 4 maps vs published value; 70–77 % below baselines on average", "A (B in magnitude)"],
@@ -351,21 +353,25 @@ add(("table", "Claim-by-claim verdict (A = comparable, B = improved, C = lower)"
 add(("p", "Overall: (A) comparable for path-quality claims; (C) lower for planning time. A higher or lower number alone is not treated as improvement or failure; "
           "each difference is explained below."))
 add(("h2", "Sources of difference"))
-add(("bullets", [
-    "Dataset and preprocessing. Maps are digitised, not the authors' files; start and goal come from marker centroids. Exact A* length agreement on A, B, C "
-    "shows the maps are faithful, but a few cells may differ, and the residual difference on D (102.125 vs 103.297) is notable: 102.125 also appears as the published "
-    "BA* length on D, so it is probably the optimal 8-connected length and the published A* value slightly suboptimal (heuristic switching makes h inadmissible).",
-    "Settings and parameters. ω = η = 0.5 as published; the 13-neighbourhood cells, spline spacing and baseline internals were assumed (A2–A4, A9). The baselines "
-    "are the weakest link: e.g. our Improved A* is a greedy weighted A*, so it is faster and shorter on some maps than the published “Improved A*”, which makes "
-    "the gains of VNS-BA* over it incomparable in magnitude (Table {tab:t6}).",
-    "Randomness. Everything is deterministic, so only timing varies between repetitions. Tie-breaking in the open list is a hidden source of difference "
-    "(our A* has 18 turns on C versus 7 published for an equal-length path). The random-map study quantifies map-to-map variation, which the paper does not.",
-    "Software, hardware, units. MATLAB seconds versus Python milliseconds are not comparable. The published times (4–300 s for ≤ 80×80 grids) point to list-scanning "
-    "implementations; ours uses a heap. The ablation shows how sensitive time is to this choice: re-scoring the open list on every pop makes VNS-BA* 3–75 times slower.",
-    "Missing details. “Number of nodes” is undefined; our generated-node counts for VNS-BA* (82, 183, 226, 350) are close to the published 100, 252, 257, 355, "
-    "while our expanded counts (17–72) are far lower, so the paper most likely counts visited cells (the coloured cells in its figures).",
-    "Deviations introduced. Stand-in baselines; fixed heap keys; a stop rule based on shared nodes; explicit separation of search and post-processing time.",
-]))
+add(("p", "The first source of difference is the data. Our maps are digitised rather than the authors' files, and start and goal are taken "
+          "from marker centroids. The exact agreement of A* path lengths on maps A, B and C shows that the maps are faithful, although a few "
+          "cells may differ. The residual difference on map D (102.125 versus 103.297) is notable: 102.125 also appears as the published BA* "
+          "length on D, so it is probably the optimal 8-connected length, and the published A* value is slightly suboptimal because heuristic "
+          "switching makes h inadmissible."))
+add(("p", "The second source is settings and parameters. We used ω = η = 0.5 as published, but the 13-neighbourhood cells, the spline "
+          "spacing and the internals of the baselines had to be assumed (A2–A4, A9). The baselines are the weakest link. For example, our "
+          "Improved A* is a greedy weighted A*, so on some maps it is faster and shorter than the published “Improved A*”, which makes the "
+          "size of the VNS-BA* gains over it incomparable (Table {tab:t6})."))
+add(("p", "Randomness plays only a small role. Everything is deterministic, so only timing varies between repetitions. Tie-breaking in "
+          "the open list is, however, a hidden source of difference: our A* has 18 turns on map C against 7 published, for a path of equal "
+          "length. The random-map study quantifies map-to-map variation, which the paper does not."))
+add(("p", "Software, hardware and units also differ. MATLAB seconds and Python milliseconds cannot be compared directly. The published "
+          "times of 4–300 s for grids of at most 80×80 point to list-scanning implementations, whereas ours uses a heap. The ablation shows "
+          "how sensitive time is to this choice: re-scoring the open list on every pop makes VNS-BA* 3–75 times slower."))
+add(("p", "Missing details are the last source. “Number of nodes” is not defined in the paper. Our generated-node counts for VNS-BA* "
+          "(82, 183, 226, 350) are close to the published 100, 252, 257 and 355, while our expanded counts (17–72) are far lower, so the "
+          "paper most likely counts visited cells, i.e. the coloured cells in its figures. To fill such gaps we introduced four deviations: "
+          "stand-in baselines, fixed heap keys, a stop rule based on shared nodes, and separate measurement of search and post-processing time."))
 add(("h2", "Why planning time is not reproduced"))
 add(("p", "The extra work per expansion in VNS-BA* is real: up to 13 neighbours, and every heuristic call performs two Bresenham line-of-sight scans and one "
           "integral-image lookup. Post-processing adds a spline fit per turn; of the roughly 4 ms total on random 60×60 maps (20 % obstacles), only about 1.3 ms is search. "
@@ -383,13 +389,12 @@ add(("p", "Recomputing Table 6 from Tables 2–5 (tools/check_paper_table6.py) s
 
 # ---------------- IX. Limitations
 add(("h1", "Limitations"))
-add(("bullets", [
-    "Maps are digitised and the two comparison algorithms [8], [9] are approximations, so absolute numbers cannot match the paper; only trends are comparable.",
-    "Timing in Python on one machine is not comparable to published MATLAB timings; it is dominated by implementation constants on grids this small.",
-    "Only static, known, 8-connected grids are studied; kinematic feasibility of the smoothed path was not tested on a robot, and the smoothing check is cell-based.",
-    "The random-map study uses one obstacle model (independent cells), which is easier than the structured maps of the paper.",
-    "Some design choices (A2, A5, A6, A9) could influence the results; the ablation covers A5 but not every alternative.",
-]))
+add(("p", "This study has several limitations. The maps are digitised and the two comparison algorithms [8], [9] are approximations, so "
+          "absolute numbers cannot match the paper and only trends are comparable. Timing in Python on one machine cannot be compared with "
+          "the published MATLAB timings, and on grids this small it is dominated by implementation constants. Only static, known, 8-connected "
+          "grids are studied; the kinematic feasibility of the smoothed path was not tested on a robot, and the smoothing check is cell-based. "
+          "The random-map study uses a single obstacle model with independent cells, which is easier than the structured maps of the paper. "
+          "Finally, some design choices (A2, A5, A6, A9) could influence the results, and the ablation covers A5 but not every alternative."))
 
 # ---------------- X. Conclusion
 add(("h1", "Conclusion"))

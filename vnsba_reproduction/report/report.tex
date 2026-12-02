@@ -6,8 +6,8 @@
 
 \title{Independent Re-Implementation and Reproduction Study of VNS-BA$^*$: An Improved Bidirectional A$^*$ Path Planning Algorithm Based on Variable Neighborhood Search}
 
-\author{\IEEEauthorblockN{Muhammad Haseeb --- 25I-7608}
-\IEEEauthorblockA{MS Artificial Intelligence, Advanced AI (Assignment) \\ FAST National University of Computer and Emerging Sciences, Islamabad}}
+\author{\IEEEauthorblockN{Muhammad Haseeb}
+\IEEEauthorblockA{FAST National University of Computer and Emerging Sciences \\ Islamabad, Pakistan}}
 
 \maketitle
 
@@ -24,16 +24,11 @@ path planning, A* algorithm, bidirectional search, variable neighborhood search,
 Global path planning [1] computes a collision-free route for a mobile robot from a start to a goal on a known map. On grid maps, A$^*$ [2] remains the workhorse because it is simple, complete and uses little memory, but it has well-known weaknesses: it expands many nodes in directions that do not lead to the goal, it produces paths with many small turns, and the resulting polyline is unsuitable for a robot with kinematic limits. Many variants address one weakness at a time. VNS-BA$^*$ [1] stacks five improvements in a single pipeline.
 
 
-Reproducing published algorithms is the only way to know which claims survive an independent reading of the text. This report documents such an attempt: we select one article without public source code, re-implement it, rebuild its experiments, compare our numbers with the published ones, and analyse every difference. The contributions of this report are:
+Reproducing published algorithms is the only way to know which claims survive an independent reading of the text. This report documents such an attempt: we select one article without public source code, re-implement it, rebuild its experiments, compare our numbers with the published ones, and analyse every difference.
 
 
-\begin{itemize}
-\item a complete, independently written Python implementation of VNS-BA$^*$ and the four planners it is compared with;
-\item digitised versions of the paper's four benchmark maps and four tuning maps, validated against the published A$^*$ path lengths;
-\item a metric-by-metric comparison with the published tables, including the paper's Table 1 ($\omega$/$\eta$ sweep) and Table 6 (improvement ratios);
-\item extra evidence the paper does not give: 240 random maps with paired statistical tests, a component ablation, and a search-time versus post-processing-time breakdown;
-\item a list of the information missing from the article and an internal-consistency check of its tables.
-\end{itemize}
+This report makes five contributions. First, it provides a complete, independently written Python implementation of VNS-BA$^*$ and of the four planners it is compared with. Second, it provides digitised versions of the paper's four benchmark maps and four tuning maps, validated against the published A$^*$ path lengths. Third, it compares every metric with the published tables, including the paper's Table 1 ($\omega$/$\eta$ sweep) and Table 6 (improvement ratios). Fourth, it adds evidence the paper does not give: a study on 240 random maps with paired statistical tests, a component ablation, and a breakdown of search time versus post-processing time. Finally, it lists the information missing from the article and checks the internal consistency of its tables.
+
 
 \section{Research Problem and Selected Article}
 
@@ -44,31 +39,16 @@ The selected article is P. Li, Y. Li and X. Dai, ``VNS-BA$^*$: An improved bidir
 
 \subsection{Problem, objectives and contributions}
 
-Problem: traditional A$^*$ on grid maps traverses too many nodes, yields paths with many turns and large turning angles, and is slow on large, obstacle-rich maps. Objective: reduce redundant search, number of turns and total turning angle while keeping the path short. The article claims five contributions:
+Problem: traditional A$^*$ on grid maps traverses too many nodes, yields paths with many turns and large turning angles, and is slow on large, obstacle-rich maps. Objective: reduce redundant search, number of turns and total turning angle while keeping the path short. The article claims five contributions: (1) an adaptive 8-11-13 neighbourhood that expands extra nodes toward the target when the surroundings are free; (2) a bidirectional search in which each front aims at the current node of the opposite front; (3) a new heuristic that combines the distance to the opposite current node and to the opposite start with an obstacle-density factor; (4) removal of redundant path turns by line-of-sight pruning; and (5) cubic-spline smoothing applied only at the remaining turns.
 
-
-\begin{enumerate}
-\item an adaptive 8-11-13 neighbourhood that expands extra nodes toward the target when the surroundings are free;
-\item a bidirectional search in which each front aims at the current node of the opposite front;
-\item a new heuristic combining the distance to the opposite current node and to the opposite start with an obstacle-density factor;
-\item removal of redundant path turns by line-of-sight pruning;
-\item cubic-spline smoothing applied only at the remaining turns.
-\end{enumerate}
 
 \subsection{Feasibility and reproducibility assessment}
 
-The seven questions of the assignment are answered below.
+The method is grid-map bidirectional A$^*$ with the five components above (Section III). The article uses no dataset in the usual sense: its experiments run on four hand-designed grid maps (20$\times$20 to 80$\times$80) and four 20$\times$20 tuning maps that are shown only as figures and are not released as files, so we recovered them by digitising the figures (Section IV). The paper used MATLAB 2018b, whereas our implementation needs only Python 3 with NumPy, SciPy and Matplotlib on a CPU; the paper-map experiments take about 10 seconds and the 240-map study about 25 seconds on a laptop CPU. Practical feasibility is therefore high: the algorithm is a small extension of A$^*$, the maps are small, and no training or GPU is involved.
 
 
-\begin{enumerate}
-\item Problem and contributions: see Section II-B.
-\item Methodology: grid-map bidirectional A$^*$ with the five components above (Section III).
-\item Dataset: none in the usual sense. Experiments use four hand-designed grid maps (20$\times$20 to 80$\times$80) and four 20$\times$20 tuning maps, shown only as figures. They are not publicly released as files; we recovered them by digitising the figures (Section IV).
-\item Tools and resources: the paper used MATLAB 2018b. Our implementation needs only Python 3 with NumPy, SciPy and Matplotlib on a CPU; the paper-map experiments take about 10 seconds and the 240-map study about 25 seconds on a laptop CPU.
-\item Practical feasibility: high. The algorithm is a small extension of A$^*$, the maps are small, and no training or GPU is involved.
-\item Sufficiency of details: partial. Equations (1)--(11) and the pruning and smoothing procedures are specified well enough to implement; the exact weights and coordinates of the benchmark are not.
-\item Missing or unclear: (i) the five extra cells of the 13-neighbourhood; (ii) start/goal coordinates (recoverable from the figures); (iii) the definitions of ``number of nodes'' and ``turns'' (counted before or after smoothing); (iv) whether heuristic keys are re-evaluated when the opposite front moves; (v) the termination/meeting rule; (vi) the implementation of baselines [3] and [4]; (vii) the hardware and the exact timing protocol (times of 4--300 s on tiny grids suggest an unoptimised implementation); (viii) the control-point spacing of the spline.
-\end{enumerate}
+The level of detail is only partly sufficient. Equations (1)--(11) and the pruning and smoothing procedures are specified well enough to implement, but the exact weights and coordinates of the benchmark are not. Eight points are missing or unclear: (i) the five extra cells of the 13-neighbourhood; (ii) the start and goal coordinates, which can be recovered from the figures; (iii) the definitions of ``number of nodes'' and ``turns'', including whether turns are counted before or after smoothing; (iv) whether heuristic keys are re-evaluated when the opposite front moves; (v) the termination or meeting rule; (vi) the implementation of baselines [3] and [4]; (vii) the hardware and the exact timing protocol, where times of 4--300 s on tiny grids suggest an unoptimised implementation; and (viii) the control-point spacing of the spline.
+
 
 \section{Methodology}
 
@@ -115,6 +95,9 @@ where $\rho$ is the obstacle density inside the rectangle spanned by n and the o
 \end{figure}
 
 \subsection{Independent implementation versus original}
+
+Table I compares each component of the published method with our implementation. Where the article leaves a choice open, we made the simplest choice consistent with its text and list it as an assumption in Section V.
+
 
 \begin{table*}[!tb]
 \caption{Original methodology, our implementation, and modifications}\label{tab:orig}
@@ -225,20 +208,17 @@ A9 & Spline spacing d = min(1.5, $\frac{1}{4}$$\cdot$shorter leg), 15 samples & 
 
 \section{Experimental Setup}
 
-\begin{itemize}
-\item Hardware/software: Apple M4, 16 GB RAM, 10 cores; macOS-26.6.2-arm64-arm-64bit-Mach-O; CPU only, no GPU; Python 3.14.7, NumPy 2.5.4, SciPy 1.18.1, Matplotlib 3.11.2 (results/environment.txt).
-\item Experiment 1 -- reproduction of Tables 2--6: five planners on the four digitised maps A--D; $\omega$ = $\eta$ = 0.5; Improved A$^*$ weight 1.5.
-\item Experiment 2 -- reproduction of Table 1: $\omega$ from 0 to 1 in steps of 0.1 ($\eta$ = 1 $-$ $\omega$), average over the four digitised tuning maps.
-\item Experiment 3 -- multiple runs: 240 random maps (4 sizes $\times$ 3 densities $\times$ 20 seeds); paired two-sided Wilcoxon signed-rank test [13] of VNS-BA$^*$ against each baseline.
-\item Experiment 4 -- ablation: remove one VNS-BA$^*$ component at a time (8-neighbourhood only, no pruning, no spline, no $e^{\rho}$, $\omega$/$\eta$ extremes, re-keyed open list).
-\item Randomness: all planners are deterministic, so repetitions only average timing noise (10 runs, median; 3 runs on random maps). The only seeded component is random-map generation (seeds 0--19).
-\end{itemize}
+All experiments ran on Apple M4, 16 GB RAM, 10 cores (macOS-26.6.2-arm64-arm-64bit-Mach-O) using the CPU only, with Python 3.14.7, NumPy 2.5.4, SciPy 1.18.1 and Matplotlib 3.11.2; the exact versions are recorded in results/environment.txt. Four experiments were carried out. The first reproduces Tables 2--6 of the paper by running the five planners on the four digitised maps A--D with $\omega$ = $\eta$ = 0.5 and an Improved A$^*$ weight of 1.5. The second reproduces Table 1 by varying $\omega$ from 0 to 1 in steps of 0.1 ($\eta$ = 1 $-$ $\omega$) and averaging over the four digitised tuning maps. The third repeats the comparison on 240 random maps (4 sizes $\times$ 3 densities $\times$ 20 seeds) and tests VNS-BA$^*$ against each baseline with a paired two-sided Wilcoxon signed-rank test [13]. The fourth is an ablation that removes one VNS-BA$^*$ component at a time: the variable neighbourhood (8-neighbourhood only), pruning, spline smoothing, the $e^{\rho}$ factor, the balance of $\omega$ and $\eta$ (both extremes), and fixed heap keys (open list re-keyed on every pop).
+
+
+All planners are deterministic, so repeated runs only average out timing noise; we report the median of 10 runs on the paper's maps and of 3 runs on the random maps. The only seeded component is random-map generation (seeds 0--19).
+
 
 \section{Results and Comparison}
 
 \subsection{Reproduction on the paper's maps}
 
-Table IV gives the comparison in the format required by the assignment for VNS-BA$^*$. Tables V--VIII give the other planners.
+Table IV compares the published and reproduced results for VNS-BA$^*$. Tables V--VIII give the other planners.
 
 
 \begin{table}[!tb]
@@ -375,6 +355,9 @@ Impr. BA$^*$ [4] & 70.9 / 60.4 & 66.2 / 70.1 & 3.9 / 4.3 & -1.0 / -11.1 & 38.4 /
 
 \subsection{Weight sweep (paper Table 1)}
 
+Table X and the corresponding figure repeat the paper's $\omega$/$\eta$ sweep on the digitised tuning maps. As in the paper, the number of nodes is lowest at $\omega$ = $\eta$ = 0.5 (19.0 on average, against 22.5 at $\omega$ = 0 and 25.75 at $\omega$ = 1). Path length is almost flat across the sweep (22.65--23.40), so the choice of weights mainly affects search effort, not path quality.
+
+
 \begin{table*}[!tb]
 \caption{$\omega$/$\eta$ sweep on the digitised tuning maps (published / ours)}\label{tab:omega}
 \centering
@@ -477,6 +460,9 @@ Table XI reports means pooled over the three densities (60 maps per size); Table
 
 \subsection{Ablation}
 
+Table XIII removes one component of VNS-BA$^*$ at a time. Without the variable neighbourhood the planner expands 40 \% more nodes on maps A--D (60.0 versus 42.8), and without pruning the number of turns almost triples (17.0 versus 6.0). Removing spline smoothing or the obstacle factor changes the results only slightly. Section VIII-D discusses these effects.
+
+
 \begin{table*}[!tb]
 \caption{Ablation: mean over maps A--D $|$ random 60$\times$60, 20 \% (20 maps)}\label{tab:abl}
 \centering
@@ -499,6 +485,9 @@ $\omega$ = 0, $\eta$ = 1 & 85.8 & 4.5 & 63.6 & 74.3 & 14.6 & 86.9 \\
 \section{Critical Analysis and Discussion}
 
 \subsection{Verdict}
+
+Table XIV sets each claim of the article against our evidence and grades it as comparable (A), improved (B) or lower (C).
+
 
 \begin{table*}[!tb]
 \caption{Claim-by-claim verdict (A = comparable, B = improved, C = lower)}\label{tab:verdict}
@@ -523,14 +512,20 @@ Overall: (A) comparable for path-quality claims; (C) lower for planning time. A 
 
 \subsection{Sources of difference}
 
-\begin{itemize}
-\item Dataset and preprocessing. Maps are digitised, not the authors' files; start and goal come from marker centroids. Exact A$^*$ length agreement on A, B, C shows the maps are faithful, but a few cells may differ, and the residual difference on D (102.125 vs 103.297) is notable: 102.125 also appears as the published BA$^*$ length on D, so it is probably the optimal 8-connected length and the published A$^*$ value slightly suboptimal (heuristic switching makes h inadmissible).
-\item Settings and parameters. $\omega$ = $\eta$ = 0.5 as published; the 13-neighbourhood cells, spline spacing and baseline internals were assumed (A2--A4, A9). The baselines are the weakest link: e.g. our Improved A$^*$ is a greedy weighted A$^*$, so it is faster and shorter on some maps than the published ``Improved A$^*$'', which makes the gains of VNS-BA$^*$ over it incomparable in magnitude (Table IX).
-\item Randomness. Everything is deterministic, so only timing varies between repetitions. Tie-breaking in the open list is a hidden source of difference (our A$^*$ has 18 turns on C versus 7 published for an equal-length path). The random-map study quantifies map-to-map variation, which the paper does not.
-\item Software, hardware, units. MATLAB seconds versus Python milliseconds are not comparable. The published times (4--300 s for $\le$ 80$\times$80 grids) point to list-scanning implementations; ours uses a heap. The ablation shows how sensitive time is to this choice: re-scoring the open list on every pop makes VNS-BA$^*$ 3--75 times slower.
-\item Missing details. ``Number of nodes'' is undefined; our generated-node counts for VNS-BA$^*$ (82, 183, 226, 350) are close to the published 100, 252, 257, 355, while our expanded counts (17--72) are far lower, so the paper most likely counts visited cells (the coloured cells in its figures).
-\item Deviations introduced. Stand-in baselines; fixed heap keys; a stop rule based on shared nodes; explicit separation of search and post-processing time.
-\end{itemize}
+The first source of difference is the data. Our maps are digitised rather than the authors' files, and start and goal are taken from marker centroids. The exact agreement of A$^*$ path lengths on maps A, B and C shows that the maps are faithful, although a few cells may differ. The residual difference on map D (102.125 versus 103.297) is notable: 102.125 also appears as the published BA$^*$ length on D, so it is probably the optimal 8-connected length, and the published A$^*$ value is slightly suboptimal because heuristic switching makes h inadmissible.
+
+
+The second source is settings and parameters. We used $\omega$ = $\eta$ = 0.5 as published, but the 13-neighbourhood cells, the spline spacing and the internals of the baselines had to be assumed (A2--A4, A9). The baselines are the weakest link. For example, our Improved A$^*$ is a greedy weighted A$^*$, so on some maps it is faster and shorter than the published ``Improved A$^*$'', which makes the size of the VNS-BA$^*$ gains over it incomparable (Table IX).
+
+
+Randomness plays only a small role. Everything is deterministic, so only timing varies between repetitions. Tie-breaking in the open list is, however, a hidden source of difference: our A$^*$ has 18 turns on map C against 7 published, for a path of equal length. The random-map study quantifies map-to-map variation, which the paper does not.
+
+
+Software, hardware and units also differ. MATLAB seconds and Python milliseconds cannot be compared directly. The published times of 4--300 s for grids of at most 80$\times$80 point to list-scanning implementations, whereas ours uses a heap. The ablation shows how sensitive time is to this choice: re-scoring the open list on every pop makes VNS-BA$^*$ 3--75 times slower.
+
+
+Missing details are the last source. ``Number of nodes'' is not defined in the paper. Our generated-node counts for VNS-BA$^*$ (82, 183, 226, 350) are close to the published 100, 252, 257 and 355, while our expanded counts (17--72) are far lower, so the paper most likely counts visited cells, i.e. the coloured cells in its figures. To fill such gaps we introduced four deviations: stand-in baselines, fixed heap keys, a stop rule based on shared nodes, and separate measurement of search and post-processing time.
+
 
 \subsection{Why planning time is not reproduced}
 
@@ -549,13 +544,8 @@ Recomputing Table 6 from Tables 2--5 (tools/check\_paper\_table6.py) shows that 
 
 \section{Limitations}
 
-\begin{itemize}
-\item Maps are digitised and the two comparison algorithms [3], [4] are approximations, so absolute numbers cannot match the paper; only trends are comparable.
-\item Timing in Python on one machine is not comparable to published MATLAB timings; it is dominated by implementation constants on grids this small.
-\item Only static, known, 8-connected grids are studied; kinematic feasibility of the smoothed path was not tested on a robot, and the smoothing check is cell-based.
-\item The random-map study uses one obstacle model (independent cells), which is easier than the structured maps of the paper.
-\item Some design choices (A2, A5, A6, A9) could influence the results; the ablation covers A5 but not every alternative.
-\end{itemize}
+This study has several limitations. The maps are digitised and the two comparison algorithms [3], [4] are approximations, so absolute numbers cannot match the paper and only trends are comparable. Timing in Python on one machine cannot be compared with the published MATLAB timings, and on grids this small it is dominated by implementation constants. Only static, known, 8-connected grids are studied; the kinematic feasibility of the smoothed path was not tested on a robot, and the smoothing check is cell-based. The random-map study uses a single obstacle model with independent cells, which is easier than the structured maps of the paper. Finally, some design choices (A2, A5, A6, A9) could influence the results, and the ablation covers A5 but not every alternative.
+
 
 \section{Conclusion}
 

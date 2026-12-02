@@ -1,4 +1,4 @@
-"""Render content.py to report.tex (IEEEtran) and a two-column Word file.   python report/build_report.py"""
+"""Render content.py to report.tex (IEEEtran).   python report/build_report.py"""
 import re
 import sys
 from pathlib import Path
@@ -305,5 +305,4 @@ def build_docx(path):
 
 if __name__ == "__main__":
     (HERE / "report.tex").write_text(build_tex())
-    build_docx(HERE / "VNS-BA_Reproduction_Report.docx")
-    print("wrote report.tex and VNS-BA_Reproduction_Report.docx")
+    print("wrote report.tex  (compile: tectonic report/report.tex)")

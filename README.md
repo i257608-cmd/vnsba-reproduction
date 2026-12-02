@@ -14,7 +14,6 @@ digitised from the paper's figures.
 |---|---|
 | [`vnsba_reproduction/`](vnsba_reproduction/) | Python code, maps, experiments, results and report sources ([details](vnsba_reproduction/README.md)) |
 | `25I-7608_Muhammad_Haseeb_IEEE_Report.pdf` | Final report (IEEE format) |
-| `25I-7608_Muhammad_Haseeb_Assignment_Submission.zip` | Submitted bundle |
 | `Assignment 1.pdf`, `Assignment 1 Research Paper.rar` | Assignment brief and the earlier paper-selection material |
 | `VIVA_PREP.md` | Viva questions and answers |
 
